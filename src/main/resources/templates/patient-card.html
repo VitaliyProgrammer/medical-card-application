@@ -1,96 +1,137 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
 <head>
     <meta charset="UTF-8"/>
-    <title>Medical Card</title>
+    <title>Виписка з медичної картки</title>
     <style>
-        body { font-family: Helvetica, Arial, sans-serif; font-size: 14px; color: #222222; }
-        h1 { font-size: 24px; margin-bottom: 8px; }
-        h2 { font-size: 17px; margin-top: 20px; border-bottom: 1px solid #cccccc; padding-bottom: 4px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { text-align: left; padding: 5px 7px; font-size: 13px; }
-        th { font-size: 15px; border-bottom: none; }
-        td { border-bottom: 1px solid #eeeeee; }
-        .label { color: #666666; }
-        .footer { margin-top: 30px; font-size: 12px; color: #707070; }
+        @page {
+            size: A4;
+            margin: 16mm 15mm 18mm 15mm;
+            @bottom-left {
+                content: "Pulse · виписка з медичної картки";
+                font-family: 'DejaVu Sans'; font-size: 8pt; color: #a79a91;
+            }
+            @bottom-right {
+                content: "Сторінка " counter(page) " з " counter(pages);
+                font-family: 'DejaVu Sans'; font-size: 8pt; color: #a79a91;
+            }
+        }
+        body { font-family: 'DejaVu Sans'; font-size: 10pt; color: #211b19; line-height: 1.4; }
+        .accent { height: 4px; background-color: #da2a2a; margin-bottom: 14px; }
         .header { overflow: hidden; }
-        .logo { float: right; width: 140px; height: 140px; border-radius: 50%; overflow: hidden; }
-        .logo img { width: 140px; height: 140px; }
-        .empty-row td { border-bottom: none; text-align: center; }
-        .clinical-table th:nth-child(1), .clinical-table td:nth-child(1) { width: 35%; }
-        .clinical-table th:nth-child(2), .clinical-table td:nth-child(2) { width: 25%; }
-        .clinical-table th:nth-child(3), .clinical-table td:nth-child(3) { width: 40%; }
-        .clinical-table td:nth-child(2) { text-align: center; }
-        .clinical-table th { text-align: center; }
-        .clinical-table th:nth-child(1), .clinical-table td:nth-child(1) { text-align: left; padding-left: 0; }
-        .clinical-table tr:nth-child(even) { background-color: #f7f6f2; }
-        td.diagnosed { text-align: center; }
-        .badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
-        .badge.sev-mild, .badge.status-resolved { background-color: #e3f3e9; color: #3a7d44; }
-        .badge.sev-moderate { background-color: #fbf0dd; color: #a66a1e; }
-        .badge.sev-severe { background-color: #fbe9e8; color: #a83a3a; }
-        .badge.status-active { background-color: #e1ecfa; color: #4a6b8a; }
+        .logo { float: right; width: 96px; height: 96px; border-radius: 48px; overflow: hidden; }
+        .logo img { width: 96px; height: 96px; }
+        .doc-title { font-size: 9pt; letter-spacing: 1px; text-transform: uppercase; color: #da2a2a; font-weight: bold; }
+        h1 { font-size: 19pt; margin: 4px 0 8px 0; }
+        .facts { width: 70%; border-collapse: collapse; }
+        .facts td { padding: 2px 10px 2px 0; font-size: 9.5pt; vertical-align: top; }
+        .facts td.label { color: #8a7f79; width: 34%; }
+        h2 { font-size: 12.5pt; margin: 20px 0 6px 0; padding-bottom: 4px; border-bottom: 1.5px solid #f0e8e2; }
+        h2 .count { color: #a79a91; font-weight: normal; font-size: 10pt; }
+        table.clinical { width: 100%; border-collapse: collapse; }
+        table.clinical th { text-align: left; font-size: 8.5pt; color: #8a7f79; font-weight: normal; padding: 4px 6px; border-bottom: 1px solid #f0e8e2; }
+        table.clinical td { padding: 5px 6px; border-bottom: 1px solid #f5eee8; font-size: 9.5pt; }
+        table.clinical tr { page-break-inside: avoid; }
+        .empty { color: #a79a91; font-style: italic; padding: 6px 0; }
+        .badge { padding: 1px 8px; border-radius: 8px; font-size: 8.5pt; font-weight: bold; }
+        .sev-mild, .status-resolved { background-color: #e3f3e9; color: #15803d; }
+        .sev-moderate { background-color: #fbf0dc; color: #b45309; }
+        .sev-severe { background-color: #fbe7e7; color: #b91c1c; }
+        .status-active { background-color: #e7edf3; color: #3e5c76; }
+        .visit { border-left: 3px solid #f0e8e2; padding: 2px 0 2px 12px; margin: 0 0 12px 2px; page-break-inside: avoid; }
+        .visit.latest { border-left-color: #da2a2a; }
+        .visit-date { font-size: 9pt; color: #8a7f79; }
+        .visit-diagnosis { font-size: 11pt; font-weight: bold; margin: 1px 0 3px 0; }
+        .vitals span { display: inline-block; margin-right: 12px; font-size: 9pt; }
+        .vitals .label { color: #8a7f79; }
+        .notes { margin-top: 4px; font-size: 9.5pt; white-space: pre-wrap; }
+        .footer { margin-top: 24px; font-size: 8.5pt; color: #8a7f79; border-top: 1px solid #f0e8e2; padding-top: 6px; }
     </style>
 </head>
 <body>
+    <div class="accent"></div>
     <div class="header">
         <div class="logo">
-            <img th:src="'data:image/png;base64,' + ${logoBase64}" alt="Taborovets Medical Card"/>
+            <img th:src="'data:image/png;base64,' + ${logoBase64}" alt="Pulse"/>
         </div>
-        <h1 th:text="${patientFullName}">Patient Name</h1>
-        <p>
-            <span class="label">Address:</span> <span th:text="${address != null and !address.isEmpty() ? address : '-'}">-</span>
-        </p>
-        <p>
-            <span class="label">Date of birth:</span> <span th:text="${dateOfBirth != null ? #temporals.format(dateOfBirth, 'dd-MM-yyyy') : '-'}">-</span>
-            (<span th:text="${age}">-</span> years) |
-            <span class="label">Blood group:</span> <span th:text="${bloodGroup}">-</span>
-        </p>
-        <p>
-            <span class="label">Emergency contact:</span>
-            <span th:text="${emergencyContactName}">-</span>
-            <span th:text="${emergencyContactPhone}">-</span>
-        </p>
-        <p>
-            <span class="label">Patient ID:</span> <span th:text="${patientId}">-</span>
-        </p>
+        <div class="doc-title">Виписка з медичної картки</div>
+        <h1 th:text="${patientFullName}">Ім'я пацієнта</h1>
+        <table class="facts">
+            <tr>
+                <td class="label">Дата народження</td>
+                <td>
+                    <span th:text="${dateOfBirth != null ? #temporals.format(dateOfBirth, 'dd.MM.yyyy') : '—'}">—</span>
+                    <span th:if="${age != null}" th:text="'(' + ${age} + ' р.)'">(—)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="label">Група крові</td>
+                <td th:text="${bloodGroup != null and !bloodGroup.isEmpty() ? bloodGroup : '—'}">—</td>
+            </tr>
+            <tr>
+                <td class="label">Адреса</td>
+                <td th:text="${address != null and !address.isEmpty() ? address : '—'}">—</td>
+            </tr>
+            <tr>
+                <td class="label">Екстрений контакт</td>
+                <td>
+                    <span th:text="${emergencyContactName != null and !emergencyContactName.isEmpty() ? emergencyContactName : '—'}">—</span>
+                    <span th:if="${emergencyContactPhone != null}" th:text="${emergencyContactPhone}"></span>
+                </td>
+            </tr>
+            <tr>
+                <td class="label">ID пацієнта</td>
+                <td th:text="${patientId}">—</td>
+            </tr>
+        </table>
     </div>
 
-    <h2>Allergies</h2>
-    <table class="clinical-table">
-        <tr><th>Name</th><th>Severity</th><th>Diagnosed</th></tr>
+    <h2>Алергії <span class="count" th:text="'· ' + ${allergies.size()}"></span></h2>
+    <table class="clinical" th:unless="${allergies.isEmpty()}">
+        <tr><th>Алерген</th><th>Тяжкість</th><th>Діагностовано</th></tr>
         <tr th:each="allergy : ${allergies}">
-            <td th:text="${allergy.name}">-</td>
-            <td><span th:text="${allergy.severity}"
-                th:class="'badge ' + (${allergy.severity.name() eq 'SEVERE'} ? 'sev-severe' : (${allergy.severity.name() eq 'MODERATE'} ? 'sev-moderate' : 'sev-mild'))">-</span></td>
-            <td class="diagnosed" th:text="${allergy.diagnosedAt != null ? #temporals.format(allergy.diagnosedAt, 'dd-MM-yyyy') : '-'}">-</td>
+            <td th:text="${allergy.name}">—</td>
+            <td>
+                <span th:switch="${allergy.severity.name()}">
+                    <span th:case="'SEVERE'" class="badge sev-severe">важка</span>
+                    <span th:case="'MODERATE'" class="badge sev-moderate">помірна</span>
+                    <span th:case="*" class="badge sev-mild">легка</span>
+                </span>
+            </td>
+            <td th:text="${allergy.diagnosedAt != null ? #temporals.format(allergy.diagnosedAt, 'dd.MM.yyyy') : '—'}">—</td>
         </tr>
-        <tr th:if="${allergies.isEmpty()}" class="empty-row"><td colspan="3">No known allergies</td></tr>
     </table>
+    <div class="empty" th:if="${allergies.isEmpty()}">Алергій не зафіксовано</div>
 
-    <h2>Chronic conditions</h2>
-    <table class="clinical-table">
-        <tr><th>Name</th><th>Status</th><th>Diagnosed</th></tr>
+    <h2>Хронічні стани <span class="count" th:text="'· ' + ${conditions.size()}"></span></h2>
+    <table class="clinical" th:unless="${conditions.isEmpty()}">
+        <tr><th>Стан</th><th>Статус</th><th>Діагностовано</th></tr>
         <tr th:each="condition : ${conditions}">
-            <td th:text="${condition.name}">-</td>
-            <td><span th:text="${condition.status}"
-                th:class="'badge ' + (${condition.status.name() eq 'RESOLVED'} ? 'status-resolved' : 'status-active')">-</span></td>
-            <td class="diagnosed" th:text="${condition.diagnosedAt != null ? #temporals.format(condition.diagnosedAt, 'dd-MM-yyyy') : '-'}">-</td>
+            <td th:text="${condition.name}">—</td>
+            <td>
+                <span th:if="${condition.status.name() == 'RESOLVED'}" class="badge status-resolved">вилікувано</span>
+                <span th:unless="${condition.status.name() == 'RESOLVED'}" class="badge status-active">активний</span>
+            </td>
+            <td th:text="${condition.diagnosedAt != null ? #temporals.format(condition.diagnosedAt, 'dd.MM.yyyy') : '—'}">—</td>
         </tr>
-        <tr th:if="${conditions.isEmpty()}" class="empty-row"><td colspan="3">No chronic conditions recorded</td></tr>
     </table>
+    <div class="empty" th:if="${conditions.isEmpty()}">Хронічних станів не зафіксовано</div>
 
-    <h2>Visit history</h2>
-    <table class="clinical-table">
-        <tr><th>Date</th><th>Doctor</th><th>Diagnosis</th></tr>
-        <tr th:each="visit : ${visits}">
-            <td th:text="${#temporals.format(visit.visitDate, 'dd-MM-yyyy, HH:mm')}">-</td>
-            <td th:text="${visit.doctor.fullName}">-</td>
-            <td th:text="${visit.diagnosis}">-</td>
-        </tr>
-        <tr th:if="${visits.isEmpty()}" class="empty-row"><td colspan="3">No visits recorded</td></tr>
-    </table>
+    <h2>Історія візитів <span class="count" th:text="'· ' + ${visits.size()}"></span></h2>
+    <div th:each="visit, iter : ${visits}" class="visit" th:classappend="${iter.first} ? 'latest'">
+        <div class="visit-date"
+             th:text="${#temporals.format(visit.visitDate, 'dd.MM.yyyy, HH:mm')} + ' · лікар ' + ${visit.doctor.fullName}">—</div>
+        <div class="visit-diagnosis" th:text="${visit.diagnosis}">Діагноз</div>
+        <div class="vitals">
+            <span th:if="${visit.bloodPressure != null}"><span class="label">АТ</span> <span th:text="${visit.bloodPressure}"></span></span>
+            <span th:if="${visit.heartRate != null}"><span class="label">Пульс</span> <span th:text="${visit.heartRate} + ' уд/хв'"></span></span>
+            <span th:if="${visit.temperatureCelsius != null}"><span class="label">Т°</span> <span th:text="${visit.temperatureCelsius} + ' °C'"></span></span>
+            <span th:if="${visit.weightKg != null}"><span class="label">Вага</span> <span th:text="${visit.weightKg} + ' кг'"></span></span>
+        </div>
+        <div class="notes" th:if="${visit.notes != null and !visit.notes.isEmpty()}" th:text="${visit.notes}">Нотатки</div>
+    </div>
+    <div class="empty" th:if="${visits.isEmpty()}">Візитів ще не було</div>
 
-    <p class="footer" th:text="'Generated on ' + ${#temporals.format(generatedAt, 'dd-MM-yyyy, HH:mm')}">Generated</p>
+    <p class="footer" th:text="'Сформовано ' + ${#temporals.format(generatedAt, 'dd.MM.yyyy, HH:mm')} + '. Документ має інформаційний характер і не замінює консультацію лікаря.'">Сформовано</p>
 </body>
 </html>
