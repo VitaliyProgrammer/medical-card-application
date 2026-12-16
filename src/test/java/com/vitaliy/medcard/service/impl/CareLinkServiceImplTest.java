@@ -19,14 +19,18 @@ import com.vitaliy.medcard.model.CareLink;
 import com.vitaliy.medcard.model.PatientProfile;
 import com.vitaliy.medcard.model.User;
 import com.vitaliy.medcard.model.status.AllergySeverity;
+import com.vitaliy.medcard.model.status.ConditionStatus;
 import com.vitaliy.medcard.model.status.UserRole;
 import com.vitaliy.medcard.repository.AllergyRepository;
 import com.vitaliy.medcard.repository.CareLinkRepository;
+import com.vitaliy.medcard.repository.ConditionRepository;
 import com.vitaliy.medcard.repository.UserRepository;
+import com.vitaliy.medcard.repository.VisitRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -57,6 +61,12 @@ class CareLinkServiceImplTest {
 
     @Mock
     private AllergyRepository allergyRepository;
+
+    @Mock
+    private ConditionRepository conditionRepository;
+
+    @Mock
+    private VisitRepository visitRepository;
 
     @Mock
     private CareLinkMapper careLinkMapper;
@@ -204,7 +214,7 @@ class CareLinkServiceImplTest {
     }
 
     @Test
-    @DisplayName("searchMyPatients: returns assigned patients with age and allergy names")
+    @DisplayName("searchMyPatients: returns assigned patients with allergies, condition flag and last visit")
     void searchMyPatients_success() {
         CareLink careLink = new CareLink();
         careLink.setDoctor(doctor);
@@ -223,6 +233,24 @@ class CareLinkServiceImplTest {
         when(allergyRepository.findByPatientIdIn(List.of(patient.getId())))
                 .thenReturn(List.of(allergy));
 
+        LocalDateTime lastVisitAt = LocalDateTime.of(2026, 9, 2, 10, 30);
+        VisitRepository.LastVisit lastVisit = new VisitRepository.LastVisit() {
+            @Override
+            public Long getPatientId() {
+                return patient.getId();
+            }
+
+            @Override
+            public LocalDateTime getLastVisitAt() {
+                return lastVisitAt;
+            }
+        };
+        when(conditionRepository.findPatientIdsWithStatus(
+                List.of(patient.getId()), ConditionStatus.ACTIVE))
+                .thenReturn(Set.of(patient.getId()));
+        when(visitRepository.findLastVisitDates(List.of(patient.getId())))
+                .thenReturn(List.of(lastVisit));
+
         Page<PatientSummaryDto> result =
                 careLinkService.searchMyPatients(doctor, "Jane", pageable);
 
@@ -231,5 +259,7 @@ class CareLinkServiceImplTest {
         assertThat(summary.fullName()).isEqualTo("Jane Patient");
         assertThat(summary.age()).isNotNull();
         assertThat(summary.allergies()).containsExactly("Penicillin");
+        assertThat(summary.hasActiveConditions()).isTrue();
+        assertThat(summary.lastVisitAt()).isEqualTo(lastVisitAt);
     }
 }

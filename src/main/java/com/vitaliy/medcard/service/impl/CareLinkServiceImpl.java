@@ -12,16 +12,20 @@ import com.vitaliy.medcard.model.Allergy;
 import com.vitaliy.medcard.model.CareLink;
 import com.vitaliy.medcard.model.PatientProfile;
 import com.vitaliy.medcard.model.User;
+import com.vitaliy.medcard.model.status.ConditionStatus;
 import com.vitaliy.medcard.model.status.UserRole;
 import com.vitaliy.medcard.repository.AllergyRepository;
 import com.vitaliy.medcard.repository.CareLinkRepository;
+import com.vitaliy.medcard.repository.ConditionRepository;
 import com.vitaliy.medcard.repository.UserRepository;
+import com.vitaliy.medcard.repository.VisitRepository;
 import com.vitaliy.medcard.repository.specification.CareLinkSpecifications;
 import com.vitaliy.medcard.service.CareLinkService;
 import com.vitaliy.medcard.util.AgeCalculator;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -42,6 +46,10 @@ public class CareLinkServiceImpl implements CareLinkService {
     private final UserRepository userRepository;
 
     private final AllergyRepository allergyRepository;
+
+    private final ConditionRepository conditionRepository;
+
+    private final VisitRepository visitRepository;
 
     private final CareLinkMapper careLinkMapper;
 
@@ -112,13 +120,24 @@ public class CareLinkServiceImpl implements CareLinkService {
                         allergy -> allergy.getPatient().getId(),
                         Collectors.mapping(Allergy::getName, Collectors.toList())));
 
+        Set<Long> patientIdsWithActiveConditions = conditionRepository
+                .findPatientIdsWithStatus(patientIds, ConditionStatus.ACTIVE);
+
+        Map<Long, LocalDateTime> lastVisitByPatientId = visitRepository
+                .findLastVisitDates(patientIds).stream()
+                .collect(Collectors.toMap(
+                        VisitRepository.LastVisit::getPatientId,
+                        VisitRepository.LastVisit::getLastVisitAt));
+
         return careLinkPage.map(link -> {
             PatientProfile patient = link.getPatient();
             return new PatientSummaryDto(
                     patient.getId(),
                     patient.getUser().getFullName(),
                     AgeCalculator.calculateAge(patient.getDateOfBirth()),
-                    allergiesByPatientId.getOrDefault(patient.getId(), List.of()));
+                    allergiesByPatientId.getOrDefault(patient.getId(), List.of()),
+                    patientIdsWithActiveConditions.contains(patient.getId()),
+                    lastVisitByPatientId.get(patient.getId()));
         });
     }
 }
