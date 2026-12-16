@@ -240,7 +240,8 @@ cp .env.template .env
 docker compose up --build -d --wait
 ```
 
-When the last command returns, the API is ready at
+When the last command returns, the web app is ready at
+[http://localhost:3000](http://localhost:3000) and the API at
 [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
 The steps below explain each command.
 
@@ -377,6 +378,34 @@ visit, etc.) — see Swagger UI for the full list.
 
 > MinIO console ([http://localhost:9001](http://localhost:9001)) login:
 > `medcard_storage` / `medcard_storage_pass` (from `.env.template`).
+
+## 💻 Front-End (React + TypeScript)
+
+The `frontend/` folder holds the web app built from the agreed **Pulse** mockup:
+a patient cabinet (overview, medical card, documents, visit history, doctors and
+reminders), a doctor cabinet (patients list, patient card, new visit, share link)
+and an admin audit log. The **medical card extract** is a PDF rendered by the
+backend (`GET /api/patients/me/export`) and downloaded by the app.
+
+| Layer | Choice |
+|---|---|
+| Build | Vite 7, TypeScript 5.9 (strict) |
+| UI | React 19, CSS Modules, Inter + Lora (Cyrillic), no UI kit |
+| Routing | React Router 7, one lazy chunk per role |
+| Server state | TanStack Query 5 |
+| Auth | access token in memory, refresh token in storage, single-flight refresh |
+| Tests | Vitest 3 + Testing Library |
+| Serving | nginx (Docker), which also proxies `/api` to the backend (no CORS) |
+
+Run it against the backend for development (Node 20+):
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173, /api is proxied to http://localhost:8080
+npm test           # unit tests
+npm run lint && npm run build
+```
 
 ## Running the tests
 

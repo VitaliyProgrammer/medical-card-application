@@ -57,6 +57,10 @@ services:
     ports:
       - "8080:8080"
     environment:
+      # The backend stores LocalDateTime: run it in the clinic time zone, not the container default (UTC).
+      TZ: ${APP_TIMEZONE:-Europe/Kyiv}
+      # Trust X-Forwarded-For from the frontend nginx so the login rate limiter sees real client IPs.
+      FORWARD_HEADERS_STRATEGY: native
       SPRING_APPLICATION_JSON: >-
         {
           "spring.datasource.url": "jdbc:mysql://mysqldb:3306/${MYSQLDB_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
@@ -79,6 +83,17 @@ services:
       timeout: 5s
       retries: 6
       start_period: 180s
+
+  frontend:
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
 
 volumes:
   mysql_data:
