@@ -1,0 +1,95 @@
+.page {
+  padding: 24px 30px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.breadcrumbs {
+  font-size: 12px;
+  color: var(--color-text-faint);
+}
+
+.breadcrumbs a {
+  color: var(--color-text-faint);
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  color: var(--color-brand);
+}
+
+.breadcrumbs span {
+  color: #d8ccc3;
+  margin: 0 4px;
+}
+
+.breadcrumbs b {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.back {
+  font-size: 13px;
+  text-align: center;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.headerText {
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 21px;
+}
+
+.facts {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.headerBadges {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.contact {
+  margin: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 16px;
+  }
+}

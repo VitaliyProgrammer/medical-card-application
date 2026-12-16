@@ -1,0 +1,24 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+.brand {
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+
+.info {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.neutral {
+  background: #f1ece7;
+  color: var(--color-text-secondary);
+}
