@@ -166,7 +166,7 @@ export const uk = {
 
   dashboard: {
     title: 'Огляд',
-    greeting: (name: string) => `Доброго дня, ${name} 👋`,
+    greetings: { morning: 'Доброго ранку', day: 'Доброго дня', evening: 'Добрий вечір', night: 'Доброї ночі' },
     lastVisit: (date: string) => `останній візит ${date}`,
     noVisits: 'візитів ще не було',
     nextReminder: (when: string) => ` · найближче нагадування ${when}`,

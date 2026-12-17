@@ -12,6 +12,7 @@ import { vitalsSummary } from '../medical-record/vitals';
 import { useDeleteReminder, useReminders } from './api';
 import styles from './DashboardPage.module.css';
 import { useT } from '../../shared/i18n';
+import { partOfDay } from '../../shared/lib/partOfDay';
 
 export function DashboardPage() {
   const t = useT();
@@ -35,7 +36,7 @@ export function DashboardPage() {
   return (
     <Page title={t.dashboard.title} actions={<ExportPdfButton patient="me" patientName={user.fullName} />}>
       <div>
-        <h2 className={styles.greeting}>{t.dashboard.greeting(firstName(user.fullName))}</h2>
+        <h2 className={styles.greeting}>{t.dashboard.greetings[partOfDay(new Date().getHours())]}, {firstName(user.fullName)} 👋</h2>
         <p className={styles.subtitle}>
           {lastVisit ? t.dashboard.lastVisit(formatDate(lastVisit.visitDate)) : t.dashboard.noVisits}
           {nextReminder && t.dashboard.nextReminder(formatShortDateTime(nextReminder.dueAt))}

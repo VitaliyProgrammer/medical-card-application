@@ -165,7 +165,7 @@ export const en: Messages = {
 
   dashboard: {
     title: 'Overview',
-    greeting: (name) => `Good day, ${name} 👋`,
+    greetings: { morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night' },
     lastVisit: (date) => `last visit ${date}`,
     noVisits: 'no visits yet',
     nextReminder: (when) => ` · next reminder ${when}`,

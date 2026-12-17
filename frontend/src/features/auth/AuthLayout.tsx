@@ -27,7 +27,7 @@ export function AuthLayout({ title, subtitle, tagline, children }: AuthLayoutPro
 
       <div className={styles.column}>
         <div className={styles.logo}>
-          <Logo size={136} />
+          <Logo size={160} />
         </div>
         <div className={styles.card}>
           <h1 className={styles.title}>{title}</h1>

@@ -3,7 +3,6 @@ import { useAuth, useCurrentUser } from '../auth/useAuth';
 import { useT, type Messages } from '../i18n';
 import { Avatar } from '../ui/Avatar';
 import { Icon } from '../ui/Icon';
-import { LanguageSwitch } from '../ui/LanguageSwitch';
 import { Logo } from '../ui/Logo';
 import styles from './AppLayout.module.css';
 
@@ -47,7 +46,6 @@ export function AppLayout({ nav, caption, roleLabel, avatarTone = 'brand' }: App
             </NavLink>
           ))}
         </nav>
-        <LanguageSwitch className={styles.language} />
         <div className={styles.account}>
           <Avatar name={user.fullName} tone={avatarTone} />
           <div className={styles.accountText}>
