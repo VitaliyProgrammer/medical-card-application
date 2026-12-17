@@ -20,7 +20,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
 
       <div className={styles.column}>
         <div className={styles.logo}>
-          <Logo size={112} withName={false} />
+          <Logo size={112} />
         </div>
         <div className={styles.card}>
           <h1 className={styles.title}>{title}</h1>

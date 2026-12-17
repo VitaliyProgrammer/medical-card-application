@@ -78,16 +78,14 @@ describe('pages render backend data', () => {
     expect(await screen.findByText('Доброго дня, Олена 👋')).toBeInTheDocument();
     expect(await screen.findByText(/Еналаприл 10 мг/)).toBeInTheDocument();
     expect(await screen.findByText('Пеніцилін')).toBeInTheDocument();
-    expect(await screen.findByText('Екстрена інформація')).toBeInTheDocument();
-    expect(await screen.findByText('A(II) Rh+')).toBeInTheDocument();
-    expect(screen.getByText('Пеніцилін · важка')).toBeInTheDocument();
     expect(screen.queryByText('Швидкі дії')).not.toBeInTheDocument();
+    expect(screen.queryByText('Екстрена інформація')).not.toBeInTheDocument();
   });
 
   it('visits page with the PDF extract', async () => {
     renderPage(<VisitsPage />);
     expect(await screen.findByText('Скарг немає')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Завантажити PDF/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /Завантажити PDF/ })).toHaveLength(1); // no duplicate
     expect(screen.getByText('АТ 128/82')).toBeInTheDocument();
   });
 

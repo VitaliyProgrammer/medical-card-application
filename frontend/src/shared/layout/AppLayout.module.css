@@ -18,12 +18,19 @@
 }
 
 .brand {
-  padding: 0 8px;
-  font-size: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+/* 140px = ~3.5x the old 40px mark: big enough to read the name on the emblem. */
+.brand img {
+  width: 140px;
+  height: 140px;
 }
 
 .caption {
   margin: -12px 8px 0;
+  text-align: center;
   font-size: 12.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -130,6 +137,11 @@
 
   .caption {
     display: none;
+  }
+
+  .brand img {
+    width: 56px;
+    height: 56px;
   }
 
   .nav {
