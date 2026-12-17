@@ -15,11 +15,11 @@
   color: var(--color-brand);
 }
 
-/* A soft dark 3D shadow instead of the default pink glow, so the main action stands out. */
-.buttons .download {
+/* A soft dark 3D shadow on both PDF buttons (instead of the default pink glow). */
+.buttons .raised {
   box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.12);
 }
 
-.buttons .download:hover:not(:disabled) {
+.buttons .raised:hover:not(:disabled) {
   box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.5), 0 2px 5px rgba(0, 0, 0, 0.14);
 }
