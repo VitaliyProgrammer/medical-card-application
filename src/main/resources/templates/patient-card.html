@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}">
 <head>
     <meta charset="UTF-8"/>
-    <title>Виписка з медичної картки</title>
-    <style>
+    <title th:text="#{pdf.title}">Виписка з медичної картки</title>
+    <style th:inline="css">
         @page {
             size: A4;
             margin: 16mm 15mm 18mm 15mm;
             @bottom-left {
-                content: "Taborovets Medical Card · виписка з медичної картки";
+                content: "[(#{pdf.footer})]";
                 font-family: 'Inter'; font-size: 9pt; color: #a79a91;
             }
             @bottom-right {
-                content: "Сторінка " counter(page) " з " counter(pages);
+                content: "[(#{pdf.page})] " counter(page) " [(#{pdf.of})] " counter(pages);
                 font-family: 'Inter'; font-size: 9pt; color: #a79a91;
             }
         }
         body { font-family: 'Inter'; font-size: 11.5pt; color: #211b19; line-height: 1.45; }
         .accent { height: 4px; background-color: #da2a2a; margin-bottom: 16px; }
         .header { overflow: hidden; }
-        .logo { float: right; width: 104px; height: 104px; border-radius: 52px; overflow: hidden; }
+        .logo { float: right; width: 104px; height: 104px; }
         .logo img { width: 104px; height: 104px; }
         .doc-title { font-size: 10pt; letter-spacing: 1.2px; text-transform: uppercase; color: #da2a2a; font-weight: 700; }
         h1 { font-family: 'Lora'; font-weight: 600; font-size: 25pt; line-height: 1.15; margin: 6px 0 12px 0; }
@@ -55,84 +55,81 @@
         <div class="logo">
             <img th:src="'data:image/png;base64,' + ${logoBase64}" alt="Taborovets Medical Card"/>
         </div>
-        <div class="doc-title">Виписка з медичної картки</div>
+        <div class="doc-title" th:text="#{pdf.title}">Виписка з медичної картки</div>
         <h1 th:text="${patientFullName}">Ім'я пацієнта</h1>
         <table class="facts">
             <tr>
-                <td class="label">Дата народження:</td>
+                <td class="label" th:text="#{pdf.dateOfBirth}">Дата народження:</td>
                 <td>
                     <span th:text="${dateOfBirth != null ? #temporals.format(dateOfBirth, 'dd.MM.yyyy') : '—'}">—</span>
-                    <span th:if="${age != null}" th:text="'(' + ${age} + ' р.)'">(—)</span>
+                    <span th:if="${age != null}" th:text="#{pdf.age(${age})}">(—)</span>
                 </td>
             </tr>
             <tr>
-                <td class="label">Група крові:</td>
+                <td class="label" th:text="#{pdf.bloodGroup}">Група крові:</td>
                 <td th:text="${bloodGroup != null and !bloodGroup.isEmpty() ? bloodGroup : '—'}">—</td>
             </tr>
             <tr>
-                <td class="label">Адреса:</td>
+                <td class="label" th:text="#{pdf.address}">Адреса:</td>
                 <td th:text="${address != null and !address.isEmpty() ? address : '—'}">—</td>
             </tr>
             <tr>
-                <td class="label">Екстрений контакт:</td>
+                <td class="label" th:text="#{pdf.emergencyContact}">Екстрений контакт:</td>
                 <td>
                     <span th:text="${emergencyContactName != null and !emergencyContactName.isEmpty() ? emergencyContactName : '—'}">—</span>
                     <span class="nowrap" th:if="${emergencyContactPhone != null}" th:text="${emergencyContactPhone}"></span>
                 </td>
             </tr>
             <tr>
-                <td class="label">ID пацієнта:</td>
+                <td class="label" th:text="#{pdf.patientId}">ID пацієнта:</td>
                 <td th:text="${patientId}">—</td>
             </tr>
         </table>
     </div>
 
-    <h2>Алергії <span class="count" th:text="'· ' + ${allergies.size()}"></span></h2>
+    <h2><span th:text="#{pdf.allergies}">Алергії</span> <span class="count" th:text="'· ' + ${allergies.size()}"></span></h2>
     <table class="clinical" th:unless="${allergies.isEmpty()}">
-        <tr><th>Алерген</th><th>Тяжкість</th><th>Діагностовано</th></tr>
+        <tr><th th:text="#{pdf.allergen}">Алерген</th><th th:text="#{pdf.severity}">Тяжкість</th><th th:text="#{pdf.diagnosed}">Діагностовано</th></tr>
         <tr th:each="allergy : ${allergies}">
             <td th:text="${allergy.name}">—</td>
             <td>
-                <span th:switch="${allergy.severity.name()}">
-                    <span th:case="'SEVERE'" class="badge sev-severe">важка</span>
-                    <span th:case="'MODERATE'" class="badge sev-moderate">помірна</span>
-                    <span th:case="*" class="badge sev-mild">легка</span>
-                </span>
+                <span class="badge" th:classappend="${'sev-' + #strings.toLowerCase(allergy.severity.name())}"
+                      th:text="#{'pdf.severity.' + ${allergy.severity.name()}}">важка</span>
             </td>
             <td th:text="${allergy.diagnosedAt != null ? #temporals.format(allergy.diagnosedAt, 'dd.MM.yyyy') : '—'}">—</td>
         </tr>
     </table>
-    <div class="empty" th:if="${allergies.isEmpty()}">Алергій не зафіксовано</div>
+    <div class="empty" th:if="${allergies.isEmpty()}" th:text="#{pdf.noAllergies}">Алергій не зафіксовано</div>
 
-    <h2>Хронічні стани <span class="count" th:text="'· ' + ${conditions.size()}"></span></h2>
+    <h2><span th:text="#{pdf.conditions}">Хронічні стани</span> <span class="count" th:text="'· ' + ${conditions.size()}"></span></h2>
     <table class="clinical" th:unless="${conditions.isEmpty()}">
-        <tr><th>Стан</th><th>Статус</th><th>Діагностовано</th></tr>
+        <tr><th th:text="#{pdf.condition}">Стан</th><th th:text="#{pdf.status}">Статус</th><th th:text="#{pdf.diagnosed}">Діагностовано</th></tr>
         <tr th:each="condition : ${conditions}">
             <td th:text="${condition.name}">—</td>
             <td>
-                <span th:if="${condition.status.name() == 'RESOLVED'}" class="badge status-resolved">вилікувано</span>
-                <span th:unless="${condition.status.name() == 'RESOLVED'}" class="badge status-active">активний</span>
+                <span class="badge" th:classappend="${'status-' + #strings.toLowerCase(condition.status.name())}"
+                      th:text="#{'pdf.status.' + ${condition.status.name()}}">активний</span>
             </td>
             <td th:text="${condition.diagnosedAt != null ? #temporals.format(condition.diagnosedAt, 'dd.MM.yyyy') : '—'}">—</td>
         </tr>
     </table>
-    <div class="empty" th:if="${conditions.isEmpty()}">Хронічних станів не зафіксовано</div>
+    <div class="empty" th:if="${conditions.isEmpty()}" th:text="#{pdf.noConditions}">Хронічних станів не зафіксовано</div>
 
-    <h2>Історія візитів <span class="count" th:text="'· ' + ${visits.size()}"></span></h2>
+    <h2><span th:text="#{pdf.visits}">Історія візитів</span> <span class="count" th:text="'· ' + ${visits.size()}"></span></h2>
     <div th:each="visit, iter : ${visits}" class="visit" th:classappend="${iter.first} ? 'latest'">
         <div class="visit-date"
-             th:text="${#temporals.format(visit.visitDate, 'dd.MM.yyyy, HH:mm')} + ' · лікар ' + ${visit.doctor.fullName}">—</div>
+             th:text="#{pdf.visitHeader(${#temporals.format(visit.visitDate, 'dd.MM.yyyy, HH:mm')}, ${visit.doctor.fullName})}">—</div>
         <div class="visit-diagnosis" th:text="${visit.diagnosis}">Діагноз</div>
         <div class="vitals">
-            <span th:if="${visit.bloodPressure != null}"><span class="label">АТ</span> <span th:text="${visit.bloodPressure}"></span></span>
-            <span th:if="${visit.heartRate != null}"><span class="label">Пульс</span> <span th:text="${visit.heartRate} + ' уд/хв'"></span></span>
-            <span th:if="${visit.temperatureCelsius != null}"><span class="label">Т°</span> <span th:text="${visit.temperatureCelsius} + ' °C'"></span></span>
-            <span th:if="${visit.weightKg != null}"><span class="label">Вага</span> <span th:text="${visit.weightKg} + ' кг'"></span></span>
+            <span th:if="${visit.bloodPressure != null}"><span class="label" th:text="#{pdf.bloodPressure}">АТ</span> <span th:text="${visit.bloodPressure}"></span></span>
+            <span th:if="${visit.heartRate != null}"><span class="label" th:text="#{pdf.pulse}">Пульс</span> <span th:text="#{pdf.pulseValue(${visit.heartRate})}"></span></span>
+            <span th:if="${visit.temperatureCelsius != null}"><span class="label" th:text="#{pdf.temperature}">Т°</span> <span th:text="${visit.temperatureCelsius} + ' °C'"></span></span>
+            <span th:if="${visit.weightKg != null}"><span class="label" th:text="#{pdf.weight}">Вага</span> <span th:text="#{pdf.weightValue(${visit.weightKg})}"></span></span>
         </div>
         <div class="notes" th:if="${visit.notes != null and !visit.notes.isEmpty()}" th:text="${visit.notes}">Нотатки</div>
     </div>
-    <div class="empty" th:if="${visits.isEmpty()}">Візитів ще не було</div>
+    <div class="empty" th:if="${visits.isEmpty()}" th:text="#{pdf.noVisits}">Візитів ще не було</div>
 
-    <p class="footer" th:text="'Сформовано ' + ${#temporals.format(generatedAt, 'dd.MM.yyyy, HH:mm')} + '. Документ має інформаційний характер і не замінює консультацію лікаря.'">Сформовано</p>
+    <p class="footer" th:text="#{pdf.generated(${#temporals.format(generatedAt, 'dd.MM.yyyy, HH:mm')})}">Сформовано</p>
 </body>
 </html>

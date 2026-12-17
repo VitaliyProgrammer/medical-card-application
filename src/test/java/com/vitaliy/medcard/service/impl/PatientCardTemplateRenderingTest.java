@@ -13,10 +13,14 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.support.ResourceBundleMessageSource;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import org.thymeleaf.templatemode.TemplateMode;
@@ -31,9 +35,49 @@ class PatientCardTemplateRenderingTest {
     private final PdfExportServiceImpl pdfExportService =
             new PdfExportServiceImpl(createTemplateEngine());
 
+    @AfterEach
+    void resetLocale() {
+        LocaleContextHolder.resetLocaleContext();
+    }
+
     @Test
-    @DisplayName("patient card PDF: contains the visit history with vitals and notes in Ukrainian")
-    void renderPatientCard_withVisits_containsReadableHistory() throws IOException {
+    @DisplayName("patient card PDF: Ukrainian by default, with the visit history, vitals and notes")
+    void renderPatientCard_ukrainian_containsReadableHistory() throws IOException {
+        LocaleContextHolder.setLocale(Locale.forLanguageTag("uk"));
+
+        assertThat(renderSampleCard())
+                .contains("Дата народження:")
+                .contains("Олена Ковальчук")
+                .contains("Пеніцилін")
+                .contains("важка")
+                .contains("Гіпертонія I ст.")
+                .contains("Історія візитів")
+                .contains("02.09.2026, 10:30 · лікар Ірина Мельник")
+                .contains("Планове спостереження")
+                .contains("128/82")
+                .contains("76 уд/хв")
+                .contains("Скарг немає")
+                .contains("Сторінка 1 з 1");
+    }
+
+    @Test
+    @DisplayName("patient card PDF: English labels when the request asks for English")
+    void renderPatientCard_english_translatesLabelsNotData() throws IOException {
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+
+        assertThat(renderSampleCard())
+                .contains("Date of birth:")
+                .contains("severe")
+                .contains("Visit history")
+                .contains("02.09.2026, 10:30 · doctor Ірина Мельник")
+                .contains("76 bpm")
+                .contains("replace a doctor's") // the MessageFormat apostrophe survived
+                .contains("Page 1 of 1")
+                // patient data stays as entered
+                .contains("Пеніцилін");
+    }
+
+    private String renderSampleCard() throws IOException {
         User doctor = new User();
         doctor.setFullName("Ірина Мельник");
 
@@ -66,24 +110,14 @@ class PatientCardTemplateRenderingTest {
                 patient, List.of(allergy), List.of(condition), List.of(visit));
 
         try (PDDocument document = PDDocument.load(pdf)) {
-            String text = new PDFTextStripper().getText(document);
-            assertThat(text)
-                    .contains("Олена Ковальчук")
-                    .contains("Пеніцилін")
-                    .contains("важка")
-                    .contains("Гіпертонія I ст.")
-                    .contains("Історія візитів")
-                    .contains("02.09.2026, 10:30 · лікар Ірина Мельник")
-                    .contains("Планове спостереження")
-                    .contains("128/82")
-                    .contains("76 уд/хв")
-                    .contains("Скарг немає");
+            return new PDFTextStripper().getText(document);
         }
     }
 
     @Test
     @DisplayName("patient card PDF: renders an empty card without errors")
     void renderPatientCard_emptyCard_showsPlaceholders() throws IOException {
+        LocaleContextHolder.setLocale(Locale.forLanguageTag("uk"));
         User patientUser = new User();
         patientUser.setFullName("Олена Ковальчук");
         PatientProfile patient = new PatientProfile();
@@ -105,8 +139,15 @@ class PatientCardTemplateRenderingTest {
         resolver.setTemplateMode(TemplateMode.HTML);
         resolver.setCharacterEncoding("UTF-8");
 
+        // Same settings as the app (spring.messages.*): UTF-8, no fallback to the system locale.
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        messages.setFallbackToSystemLocale(false);
+
         SpringTemplateEngine engine = new SpringTemplateEngine();
         engine.setTemplateResolver(resolver);
+        engine.setTemplateEngineMessageSource(messages);
         return engine;
     }
 }
