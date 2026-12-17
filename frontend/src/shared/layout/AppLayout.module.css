@@ -66,8 +66,13 @@
   font-weight: 600;
 }
 
-.account {
+.language {
+  align-self: center;
   margin-top: auto;
+  margin-bottom: 12px;
+}
+
+.account {
   border: 1px solid var(--color-border);
   border-radius: 13px;
   padding: 12px;
@@ -151,8 +156,12 @@
     width: 100%;
   }
 
-  .account {
+  .language {
     margin: 0 0 0 auto;
+  }
+
+  .account {
+    margin: 0 0 0 8px;
     padding: 6px 8px;
   }
 }

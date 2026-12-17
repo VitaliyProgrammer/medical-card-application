@@ -4,6 +4,7 @@ import { homeByRole } from '../../shared/auth/homeByRole';
 import { useAuth } from '../../shared/auth/useAuth';
 import { errorMessage } from '../../shared/lib/errors';
 import { Button } from '../../shared/ui/Button';
+import { useT } from '../../shared/i18n';
 import { offerToSaveCredentials } from '../../shared/lib/credentials';
 import { PasswordField, TextField } from '../../shared/ui/Field';
 import { Alert } from '../../shared/ui/States';
@@ -13,6 +14,7 @@ import styles from './AuthForm.module.css';
 type Audience = 'PATIENT' | 'DOCTOR';
 
 export function LoginPage() {
+  const t = useT();
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -36,15 +38,15 @@ export function LoginPage() {
       const home = homeByRole[user.role];
       navigate(from?.startsWith(home) ? from : home, { replace: true });
     } catch (caught) {
-      setError(errorMessage(caught, { 401: 'Невірна пошта або пароль' }));
+      setError(errorMessage(caught, { 401: t.auth.login.invalid }));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <AuthLayout title="Вхід до кабінету" subtitle="Персональна медична картка" tagline="Taborovets Medical Card">
-      <div className={styles.tabs} role="tablist" aria-label="Хто входить">
+    <AuthLayout title={t.auth.login.title} subtitle={t.auth.login.subtitle} tagline="Taborovets Medical Card">
+      <div className={styles.tabs} role="tablist" aria-label={t.auth.login.who}>
         {(['PATIENT', 'DOCTOR'] as const).map((value) => (
           <button
             key={value}
@@ -54,7 +56,7 @@ export function LoginPage() {
             className={`${styles.tab} ${audience === value ? styles.tabActive : ''}`}
             onClick={() => setAudience(value)}
           >
-            {value === 'PATIENT' ? 'Я пацієнт' : 'Я лікар'}
+            {value === 'PATIENT' ? t.auth.iAmPatient : t.auth.iAmDoctor}
           </button>
         ))}
       </div>
@@ -62,7 +64,7 @@ export function LoginPage() {
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         {error && <Alert>{error}</Alert>}
         <TextField
-          label="Електронна пошта"
+          label={t.auth.email}
           type="email"
           name="email"
           autoComplete="username"
@@ -71,7 +73,7 @@ export function LoginPage() {
           onChange={(event) => setEmail(event.target.value)}
         />
         <PasswordField
-          label="Пароль"
+          label={t.auth.password}
           name="password"
           autoComplete="current-password"
           revealed={showPassword}
@@ -83,21 +85,21 @@ export function LoginPage() {
         <div className={styles.row}>
           <label className={styles.checkbox}>
             <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-            Запамʼятати мене
+            {t.auth.login.remember}
           </label>
           <Link to="/forgot-password" className={styles.link}>
-            Забули пароль?
+            {t.auth.login.forgot}
           </Link>
         </div>
         <Button type="submit" size="lg" fullWidth loading={submitting} disabled={!email || !password}>
-          Увійти
+          {t.auth.login.submit}
         </Button>
       </form>
 
       <p className={styles.bottom}>
-        Немає акаунту?{' '}
+        {t.auth.login.noAccount}{' '}
         <Link to={`/register?role=${audience}`} className={styles.link}>
-          Зареєструватись
+          {t.auth.login.register}
         </Link>
       </p>
     </AuthLayout>

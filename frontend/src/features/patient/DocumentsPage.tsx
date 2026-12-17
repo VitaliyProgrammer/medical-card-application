@@ -2,8 +2,7 @@ import { useRef, useState, type DragEvent } from 'react';
 import type { DocumentType } from '../../shared/api/types';
 import { Page } from '../../shared/layout/Page';
 import { errorDetails, errorMessage } from '../../shared/lib/errors';
-import { formatFileSize, pluralize } from '../../shared/lib/format';
-import { documentTypeLabel } from '../../shared/lib/labels';
+import { formatFileSize } from '../../shared/lib/format';
 import { Button } from '../../shared/ui/Button';
 import { SelectField } from '../../shared/ui/SelectField';
 import { Icon } from '../../shared/ui/Icon';
@@ -12,14 +11,16 @@ import { DocumentGrid } from '../medical-record/DocumentGrid';
 import { useDocuments } from '../medical-record/api';
 import { useDeleteDocument, useUploadDocument } from './api';
 import styles from './DocumentsPage.module.css';
+import { useT } from '../../shared/i18n';
 
 // Mirrors the backend checks (DocumentServiceImpl + FileSignatures): fail fast, the server re-checks.
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
-const DOCUMENT_TYPES = Object.keys(documentTypeLabel) as DocumentType[];
-const TYPE_OPTIONS = DOCUMENT_TYPES.map((value) => ({ value, label: documentTypeLabel[value] }));
+const DOCUMENT_TYPES: DocumentType[] = ['LAB_RESULT', 'IMAGING', 'DISCHARGE_SUMMARY', 'PRESCRIPTION', 'OTHER'];
 
 export function DocumentsPage() {
+  const t = useT();
+  const typeOptions = DOCUMENT_TYPES.map((value) => ({ value, label: t.labels.documentType[value] }));
   // Load everything once and filter on the client: the chips need counts for every type anyway.
   const documents = useDocuments('me');
   const upload = useUploadDocument();
@@ -39,11 +40,11 @@ export function DocumentsPage() {
     setLocalError(null);
     upload.reset();
     if (!ACCEPTED_TYPES.includes(file.type)) {
-      setLocalError('Підтримуються лише PDF, JPG і PNG');
+      setLocalError(t.documents.unsupported);
       return;
     }
     if (file.size > MAX_FILE_SIZE) {
-      setLocalError(`Файл завеликий (${formatFileSize(file.size)}). Максимум — 10 МБ`);
+      setLocalError(t.documents.tooLarge(formatFileSize(file.size)));
       return;
     }
     upload.mutate({ file, documentType: uploadType });
@@ -57,29 +58,29 @@ export function DocumentsPage() {
 
   return (
     <Page
-      title="Документи"
+      title={t.documents.title}
       meta={
         documents.data
-          ? `${all.length} ${pluralize(all.length, ['файл', 'файли', 'файлів'])} · ${formatFileSize(totalSize)}`
+          ? `${t.units.files(all.length)} · ${formatFileSize(totalSize)}`
           : undefined
       }
       actions={
         <Button onClick={() => fileInput.current?.click()} loading={upload.isPending}>
           {!upload.isPending && <Icon name="upload" size={14} />}
-          Завантажити документ
+          {t.documents.upload}
         </Button>
       }
     >
-      <div className={styles.chips} role="group" aria-label="Фільтр за типом">
+      <div className={styles.chips} role="group" aria-label={t.documents.filter}>
         <Chip active={filter === 'ALL'} onClick={() => setFilter('ALL')}>
-          Усі · {all.length}
+          {t.documents.all} · {all.length}
         </Chip>
         {DOCUMENT_TYPES.map((type) => {
           const count = all.filter((document) => document.documentType === type).length;
           if (count === 0 && filter !== type) return null;
           return (
             <Chip key={type} active={filter === type} onClick={() => setFilter(type)}>
-              {documentTypeLabel[type]} · {count}
+              {t.labels.documentType[type]} · {count}
             </Chip>
           );
         })}
@@ -98,14 +99,14 @@ export function DocumentsPage() {
           <Icon name="upload" size={20} />
         </span>
         <div className={styles.dropText}>
-          <div className={styles.dropTitle}>Перетягніть файл сюди або натисніть «Завантажити документ»</div>
-          <div className={styles.dropHint}>PDF, JPG, PNG · до 10 МБ</div>
+          <div className={styles.dropTitle}>{t.documents.dropTitle}</div>
+          <div className={styles.dropHint}>{t.documents.dropHint}</div>
         </div>
         <SelectField
-          label="Тип документа"
+          label={t.documents.type}
           className={styles.typeSelect}
           value={uploadType}
-          options={TYPE_OPTIONS}
+          options={typeOptions}
           onChange={setUploadType}
         />
         <input
@@ -124,7 +125,7 @@ export function DocumentsPage() {
       {(localError || upload.isError) && (
         <Alert details={localError ? [] : errorDetails(upload.error)}>{localError ?? errorMessage(upload.error)}</Alert>
       )}
-      {upload.isSuccess && <Alert tone="success">Документ «{upload.data.originalFileName}» завантажено</Alert>}
+      {upload.isSuccess && <Alert tone="success">{t.documents.uploaded(upload.data.originalFileName)}</Alert>}
 
       {documents.isPending ? (
         <Loader />
@@ -136,7 +137,7 @@ export function DocumentsPage() {
           documents={visible}
           deletingId={remove.isPending ? remove.variables : null}
           onDelete={(document) => {
-            if (window.confirm(`Видалити «${document.originalFileName}»?`)) remove.mutate(document.id);
+            if (window.confirm(t.card.confirmDelete(document.originalFileName))) remove.mutate(document.id);
           }}
         />
       )}

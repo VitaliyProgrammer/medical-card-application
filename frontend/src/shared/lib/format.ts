@@ -1,3 +1,5 @@
+import { messages } from '../i18n';
+
 // The backend sends dates without a time zone ("2026-09-02T10:30:00"). Parsing them by hand
 // keeps them as wall-clock values: new Date("2026-09-02") would be treated as UTC midnight
 // and could show the previous day for users west of Greenwich.
@@ -8,33 +10,41 @@ function parseLocal(value: string): Date {
   return new Date(year, month - 1, day, hours, minutes);
 }
 
-const dateFormat = new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: 'short', year: 'numeric' });
-const shortDateTimeFormat = new Intl.DateTimeFormat('uk-UA', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-const timeFormat = new Intl.DateTimeFormat('uk-UA', { hour: '2-digit', minute: '2-digit' });
+// Formatters are cached per language: creating Intl objects on every render is not free.
+const formatters = new Map<string, Record<'date' | 'shortDateTime' | 'time', Intl.DateTimeFormat>>();
 
-/** "02 вер. 2026 р." → "02 вер 2026" (the mockup style). */
+function intl() {
+  const { locale } = messages();
+  let cached = formatters.get(locale);
+  if (!cached) {
+    cached = {
+      date: new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' }),
+      shortDateTime: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+      time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }),
+    };
+    formatters.set(locale, cached);
+  }
+  return cached;
+}
+
+/** "02 вер. 2026 р." → "02 вер 2026" (the mockup style); English: "02 Sept 2026". */
 export function formatDate(value: string | null | undefined): string {
   if (!value) return '—';
-  return dateFormat.format(parseLocal(value)).replace(/\./g, '').replace(/\s*р$/, '');
+  return intl().date.format(parseLocal(value)).replace(/\./g, '').replace(/\s*р$/, '');
 }
 
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return '—';
-  return `${formatDate(value)}, ${timeFormat.format(parseLocal(value))}`;
+  return `${formatDate(value)}, ${intl().time.format(parseLocal(value))}`;
 }
 
 /** "14 вер, 10:30" for compact cards. */
 export function formatShortDateTime(value: string): string {
-  return shortDateTimeFormat.format(parseLocal(value)).replace(/\./g, '').replace(' о ', ', ');
+  return intl().shortDateTime.format(parseLocal(value)).replace(/\./g, '').replace(' о ', ', ');
 }
 
 export function formatTime(value: string): string {
-  return timeFormat.format(parseLocal(value));
+  return intl().time.format(parseLocal(value));
 }
 
 export function isToday(value: string, now: Date = new Date()): boolean {
@@ -45,24 +55,17 @@ export function isFuture(value: string, now: Date = new Date()): boolean {
   return parseLocal(value).getTime() > now.getTime();
 }
 
-/** "36 років", "21 рік", "3 роки": Ukrainian plural rules. */
+/** "36 років" / "36 years": plural rules live in the dictionaries. */
 export function formatAge(age: number | null | undefined): string {
   if (age === null || age === undefined) return '—';
-  return `${age} ${pluralize(age, ['рік', 'роки', 'років'])}`;
-}
-
-export function pluralize(count: number, [one, few, many]: [string, string, string]): string {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return one;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-  return many;
+  return messages().units.years(age);
 }
 
 export function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} Б`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} КБ`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+  const { units } = messages();
+  if (bytes < 1024) return `${bytes} ${units.bytes}`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} ${units.kilobytes}`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} ${units.megabytes}`;
 }
 
 /** "Олена Ковальчук" → "ОК" for avatars. */

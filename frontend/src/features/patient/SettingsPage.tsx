@@ -3,7 +3,6 @@ import type { ReminderType } from '../../shared/api/types';
 import { Page } from '../../shared/layout/Page';
 import { errorDetails, errorMessage } from '../../shared/lib/errors';
 import { formatDate, formatDateTime, isFuture } from '../../shared/lib/format';
-import { reminderTypeLabel } from '../../shared/lib/labels';
 import { Avatar } from '../../shared/ui/Avatar';
 import { Badge } from '../../shared/ui/Badge';
 import { Button } from '../../shared/ui/Button';
@@ -21,11 +20,9 @@ import {
   useRevokeDoctorAccess,
 } from './api';
 import styles from './SettingsPage.module.css';
+import { useT } from '../../shared/i18n';
 
-const TYPE_OPTIONS = (Object.keys(reminderTypeLabel) as ReminderType[]).map((value) => ({
-  value,
-  label: reminderTypeLabel[value],
-}));
+const REMINDER_TYPES: ReminderType[] = ['MEDICATION', 'APPOINTMENT'];
 
 // Every 15 minutes: "00:00", "00:15", … "23:45".
 const TIME_OPTIONS = Array.from({ length: 96 }, (_, index) => {
@@ -34,8 +31,9 @@ const TIME_OPTIONS = Array.from({ length: 96 }, (_, index) => {
 });
 
 export function SettingsPage() {
+  const t = useT();
   return (
-    <Page title="Налаштування" narrow>
+    <Page title={t.settings.title} narrow>
       <DoctorsSection />
       <RemindersSection />
     </Page>
@@ -43,6 +41,7 @@ export function SettingsPage() {
 }
 
 function DoctorsSection() {
+  const t = useT();
   const careLinks = useCareLinks();
   const grant = useGrantDoctorAccess();
   const revoke = useRevokeDoctorAccess();
@@ -54,27 +53,27 @@ function DoctorsSection() {
   }
 
   return (
-    <Card title="Мої лікарі">
+    <Card title={t.settings.doctors}>
       <p className={styles.lead}>
-        Лікар бачить вашу картку, документи й історію візитів лише після того, як ви надасте доступ.
+        {t.settings.doctorsLead}
       </p>
       <form className={styles.inline} onSubmit={handleSubmit}>
         <TextField
-          label="Пошта лікаря"
+          label={t.settings.doctorEmail}
           type="email"
           placeholder="doctor@pulse.clinic"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
         <Button type="submit" loading={grant.isPending} disabled={!email.includes('@')}>
-          Надати доступ
+          {t.settings.grant}
         </Button>
       </form>
       {grant.isError && (
         <Alert details={errorDetails(grant.error)}>
           {errorMessage(grant.error, {
-            404: 'Лікаря з такою поштою не знайдено',
-            409: 'Цей лікар уже має доступ до вашої картки',
+            404: t.settings.doctorNotFound,
+            409: t.settings.alreadyGranted,
           })}
         </Alert>
       )}
@@ -84,7 +83,7 @@ function DoctorsSection() {
       ) : careLinks.isError ? (
         <ErrorState error={careLinks.error} onRetry={() => careLinks.refetch()} />
       ) : careLinks.data.length === 0 ? (
-        <EmptyState>Жоден лікар ще не має доступу</EmptyState>
+        <EmptyState>{t.settings.noDoctors}</EmptyState>
       ) : (
         <ul className={styles.list}>
           {careLinks.data.map((link) => (
@@ -92,17 +91,17 @@ function DoctorsSection() {
               <Avatar name={link.doctorFullName} tone="info" size={32} />
               <div className={styles.rowMain}>
                 <div className={styles.rowTitle}>{link.doctorFullName}</div>
-                <div className={styles.rowMeta}>доступ з {formatDate(link.assignedAt)}</div>
+                <div className={styles.rowMeta}>{t.settings.accessSince(formatDate(link.assignedAt))}</div>
               </div>
               <Button
                 variant="danger"
                 size="sm"
                 loading={revoke.isPending && revoke.variables === link.id}
                 onClick={() => {
-                  if (window.confirm(`Забрати доступ у ${link.doctorFullName}?`)) revoke.mutate(link.id);
+                  if (window.confirm(t.settings.confirmRevoke(link.doctorFullName))) revoke.mutate(link.id);
                 }}
               >
-                Забрати доступ
+                {t.settings.revoke}
               </Button>
             </li>
           ))}
@@ -113,6 +112,8 @@ function DoctorsSection() {
 }
 
 function RemindersSection() {
+  const t = useT();
+  const typeOptions = REMINDER_TYPES.map((value) => ({ value, label: t.labels.reminderType[value] }));
   const reminders = useReminders();
   const add = useAddReminder();
   const remove = useDeleteReminder();
@@ -147,34 +148,34 @@ function RemindersSection() {
   const sorted = reminders.data?.slice().sort((a, b) => a.dueAt.localeCompare(b.dueAt)) ?? [];
 
   return (
-    <Card title="Нагадування">
-      <p className={styles.lead}>Надішлемо лист на вашу пошту, коли настане час.</p>
+    <Card title={t.settings.reminders}>
+      <p className={styles.lead}>{t.settings.remindersLead}</p>
       <form className={`${styles.inline} ${styles.inlineReminder}`} onSubmit={handleSubmit}>
         <TextField
-          label="Що нагадати"
-          placeholder="Метформін 500 мг"
+          label={t.settings.what}
+          placeholder={t.settings.whatPlaceholder}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
-        <SelectField label="Тип" value={type} options={TYPE_OPTIONS} onChange={setType} />
-        <DateField label="Дата" min={today} max={inTwoYears} value={dueDate} onChange={(date) => {
+        <SelectField label={t.settings.type} value={type} options={typeOptions} onChange={setType} />
+        <DateField label={t.settings.date} min={today} max={inTwoYears} value={dueDate} onChange={(date) => {
             setDueDate(date);
             setPastTime(false);
           }}
         />
         <SelectField
-          label="Час"
+          label={t.settings.time}
           align="end"
           value={dueTime}
           options={TIME_OPTIONS}
-          error={pastTime ? 'Цей час уже минув' : undefined}
+          error={pastTime ? t.settings.pastTime : undefined}
           onChange={(time) => {
             setDueTime(time);
             setPastTime(false);
           }}
         />
         <Button type="submit" loading={add.isPending} disabled={!title.trim() || !dueDate}>
-          Додати
+          {t.common.add}
         </Button>
       </form>
       {add.isError && (
@@ -186,17 +187,17 @@ function RemindersSection() {
       ) : reminders.isError ? (
         <ErrorState error={reminders.error} onRetry={() => reminders.refetch()} />
       ) : sorted.length === 0 ? (
-        <EmptyState>Нагадувань немає</EmptyState>
+        <EmptyState>{t.settings.noReminders}</EmptyState>
       ) : (
         <ul className={styles.list}>
           {sorted.map((reminder) => (
             <li key={reminder.id} className={styles.row}>
-              <Badge tone={reminder.type === 'MEDICATION' ? 'brand' : 'info'}>{reminderTypeLabel[reminder.type]}</Badge>
+              <Badge tone={reminder.type === 'MEDICATION' ? 'brand' : 'info'}>{t.labels.reminderType[reminder.type]}</Badge>
               <div className={styles.rowMain}>
                 <div className={styles.rowTitle}>{reminder.title}</div>
                 <div className={styles.rowMeta}>
                   {formatDateTime(reminder.dueAt)}
-                  {reminder.notified ? ' · лист надіслано' : isFuture(reminder.dueAt) ? '' : ' · очікує надсилання'}
+                  {reminder.notified ? t.settings.emailSent : isFuture(reminder.dueAt) ? '' : t.settings.pending}
                 </div>
               </div>
               <Button
@@ -205,7 +206,7 @@ function RemindersSection() {
                 loading={remove.isPending && remove.variables === reminder.id}
                 onClick={() => remove.mutate(reminder.id)}
               >
-                Видалити
+                {t.common.delete}
               </Button>
             </li>
           ))}

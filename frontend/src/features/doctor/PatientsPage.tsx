@@ -8,6 +8,7 @@ import { Icon } from '../../shared/ui/Icon';
 import { EmptyState, ErrorState, Loader } from '../../shared/ui/States';
 import { PAGE_SIZE, useMyPatients } from './api';
 import styles from './PatientsPage.module.css';
+import { useT } from '../../shared/i18n';
 
 /** Waits until the user stops typing so we don't send a request per keystroke. */
 function useDebouncedValue<T>(value: T, delayMs: number): T {
@@ -20,6 +21,7 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
 }
 
 export function PatientsPage() {
+  const t = useT();
   const [searchInput, setSearchInput] = useState('');
   const [page, setPage] = useState(0);
   const search = useDebouncedValue(searchInput.trim(), 300);
@@ -31,14 +33,14 @@ export function PatientsPage() {
 
   return (
     <Page
-      title="Мої пацієнти"
+      title={t.doctor.patients.title}
       meta={
         <label className={styles.search}>
           <Icon name="search" size={14} />
-          <span className="visually-hidden">Пошук пацієнта</span>
+          <span className="visually-hidden">{t.doctor.patients.search}</span>
           <input
             type="search"
-            placeholder="Пошук за імʼям"
+            placeholder={t.doctor.patients.searchPlaceholder}
             value={searchInput}
             onChange={(event) => {
               setSearchInput(event.target.value);
@@ -56,19 +58,19 @@ export function PatientsPage() {
         ) : data && data.content.length === 0 ? (
           <EmptyState>
             {search
-              ? 'Нікого не знайдено'
-              : 'Пацієнтів поки немає. Пацієнт надає доступ у своєму кабінеті, вказавши вашу пошту.'}
+              ? t.doctor.patients.nobodyFound
+              : t.doctor.patients.empty}
           </EmptyState>
         ) : (
           <div className={styles.scroll}>
             <table className={`${styles.table} ${patients.isPlaceholderData ? styles.stale : ''}`}>
               <thead>
                 <tr>
-                  <th>Пацієнт</th>
-                  <th>Вік</th>
-                  <th>Останній візит</th>
-                  <th>Позначки</th>
-                  <th aria-label="Дії" />
+                  <th>{t.doctor.patients.patient}</th>
+                  <th>{t.doctor.patients.age}</th>
+                  <th>{t.doctor.patients.lastVisit}</th>
+                  <th>{t.doctor.patients.flags}</th>
+                  <th aria-label={t.doctor.patients.actions} />
                 </tr>
               </thead>
               <tbody>
@@ -85,15 +87,15 @@ export function PatientsPage() {
                       </div>
                     </td>
                     <td>{patient.age ?? '—'}</td>
-                    <td>{patient.lastVisitAt ? formatDate(patient.lastVisitAt) : 'ще не було'}</td>
+                    <td>{patient.lastVisitAt ? formatDate(patient.lastVisitAt) : t.common.notYet}</td>
                     <td>
                       <div className={styles.badges}>
                         {patient.allergies.length > 0 && (
                           <span title={patient.allergies.join(', ')}>
-                            <Badge tone="warning">⚠ алергія</Badge>
+                            <Badge tone="warning">{t.doctor.patients.allergy}</Badge>
                           </span>
                         )}
-                        {patient.hasActiveConditions && <Badge tone="info">хронічний стан</Badge>}
+                        {patient.hasActiveConditions && <Badge tone="info">{t.doctor.patients.chronic}</Badge>}
                         {!patient.allergies.length && !patient.hasActiveConditions && (
                           <span className={styles.none}>—</span>
                         )}
@@ -101,7 +103,7 @@ export function PatientsPage() {
                     </td>
                     <td className={styles.linkCell}>
                       <Link to={`/doctor/patients/${patient.id}`} className={styles.open}>
-                        Відкрити картку →
+                        {t.doctor.patients.open}
                       </Link>
                     </td>
                   </tr>
@@ -114,10 +116,10 @@ export function PatientsPage() {
         {data && data.totalElements > 0 && (
           <div className={styles.footer}>
             <span>
-              Показано {from}–{to} з {data.totalElements}
+              {t.doctor.patients.shown(from, to, data.totalElements)}
             </span>
-            <nav className={styles.pager} aria-label="Сторінки">
-              <button type="button" disabled={data.first} onClick={() => setPage((p) => p - 1)} aria-label="Попередня">
+            <nav className={styles.pager} aria-label={t.doctor.patients.pages}>
+              <button type="button" disabled={data.first} onClick={() => setPage((p) => p - 1)} aria-label={t.doctor.patients.previous}>
                 ‹
               </button>
               {Array.from({ length: data.totalPages }, (_, index) => (
@@ -131,7 +133,7 @@ export function PatientsPage() {
                   {index + 1}
                 </button>
               ))}
-              <button type="button" disabled={data.last} onClick={() => setPage((p) => p + 1)} aria-label="Наступна">
+              <button type="button" disabled={data.last} onClick={() => setPage((p) => p + 1)} aria-label={t.doctor.patients.next}>
                 ›
               </button>
             </nav>

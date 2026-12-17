@@ -1,6 +1,7 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 import styles from './Field.module.css';
 import { Icon } from './Icon';
+import { useT } from '../i18n';
 
 interface FieldShellProps {
   label: string;
@@ -65,6 +66,7 @@ interface PasswordFieldProps extends CommonProps, Omit<InputHTMLAttributes<HTMLI
 // Always a real password input, so browsers offer to save and autofill it. Showing the text only
 // switches the type for a moment: Chrome and Firefox keep treating a field that was ever a password as one.
 export function PasswordField({ label, error, hint, className, revealed, onToggleReveal, ...input }: PasswordFieldProps) {
+  const t = useT();
   return (
     <FieldShell label={label} error={error} hint={hint} className={className}>
       {(id, describedBy) => (
@@ -83,7 +85,7 @@ export function PasswordField({ label, error, hint, className, revealed, onToggl
             type="button"
             className={styles.reveal}
             onClick={onToggleReveal}
-            aria-label={revealed ? 'Приховати пароль' : 'Показати пароль'}
+            aria-label={revealed ? t.common.hidePassword : t.common.showPassword}
             aria-pressed={revealed}
           >
             <Icon name={revealed ? 'eyeOff' : 'eye'} size={18} />

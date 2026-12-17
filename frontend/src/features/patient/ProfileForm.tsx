@@ -9,6 +9,7 @@ import { SelectField } from '../../shared/ui/SelectField';
 import { Alert } from '../../shared/ui/States';
 import { useUpdateProfile } from './api';
 import styles from './Form.module.css';
+import { useT } from '../../shared/i18n';
 
 const BLOOD_GROUPS = ['O(I) Rh+', 'O(I) Rh−', 'A(II) Rh+', 'A(II) Rh−', 'B(III) Rh+', 'B(III) Rh−', 'AB(IV) Rh+', 'AB(IV) Rh−'];
 
@@ -37,6 +38,7 @@ function toRequest(form: FormState): PatientProfileRequest {
 }
 
 export function ProfileForm({ profile }: { profile: PatientProfile }) {
+  const t = useT();
   const [form, setForm] = useState<FormState>(() => toFormState(profile));
   const [saved, setSaved] = useState(false);
   const update = useUpdateProfile();
@@ -59,30 +61,30 @@ export function ProfileForm({ profile }: { profile: PatientProfile }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <h2 className={styles.section}>Особисті дані</h2>
+      <h2 className={styles.section}>{t.card.personal}</h2>
       <div className={styles.grid}>
-        <TextField label="Імʼя та прізвище" value={profile.fullName} readOnly className={styles.wide} />
+        <TextField label={t.card.fullName} value={profile.fullName} readOnly className={styles.wide} />
         <DateField
-          label="Дата народження"
+          label={t.card.dateOfBirth}
           max={new Date()}
           value={form.dateOfBirth}
           onChange={(dateOfBirth) => setField('dateOfBirth', dateOfBirth)}
         />
-        <TextField label="Вік (обчислюється)" value={formatAge(profile.age)} readOnly />
+        <TextField label={t.card.age} value={formatAge(profile.age)} readOnly />
         <SelectField
-          label="Група крові"
+          label={t.card.bloodGroup}
           value={form.bloodGroup}
-          options={[{ value: '', label: 'не вказано' }, ...bloodGroups.map((group) => ({ value: group, label: group }))]}
+          options={[{ value: '', label: t.card.notSpecified }, ...bloodGroups.map((group) => ({ value: group, label: group }))]}
           onChange={(bloodGroup) => setField('bloodGroup', bloodGroup)}
         />
-        <TextField label="Адреса" autoComplete="street-address" value={form.address} onChange={change('address')} />
+        <TextField label={t.card.address} autoComplete="street-address" value={form.address} onChange={change('address')} />
       </div>
 
-      <h2 className={styles.section}>Контакт для екстрених випадків</h2>
+      <h2 className={styles.section}>{t.card.emergency}</h2>
       <div className={styles.grid}>
-        <TextField label="Імʼя контакту" value={form.emergencyContactName} onChange={change('emergencyContactName')} />
+        <TextField label={t.card.contactName} value={form.emergencyContactName} onChange={change('emergencyContactName')} />
         <TextField
-          label="Телефон"
+          label={t.card.phone}
           type="tel"
           placeholder="+380 67 123 45 67"
           value={form.emergencyContactPhone}
@@ -98,7 +100,7 @@ export function ProfileForm({ profile }: { profile: PatientProfile }) {
 
       <div className={styles.actions}>
         <Button type="submit" loading={update.isPending}>
-          Зберегти зміни
+          {t.card.save}
         </Button>
         <Button
           variant="secondary"
@@ -107,9 +109,9 @@ export function ProfileForm({ profile }: { profile: PatientProfile }) {
             setSaved(false);
           }}
         >
-          Скасувати
+          {t.common.cancel}
         </Button>
-        {saved && <span className={styles.saved}>✓ Збережено</span>}
+        {saved && <span className={styles.saved}>{t.card.saved}</span>}
       </div>
     </form>
   );

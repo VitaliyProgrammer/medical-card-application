@@ -6,12 +6,14 @@ import { Button } from '../../shared/ui/Button';
 import { Icon } from '../../shared/ui/Icon';
 import { useCreateShareLink, useRevokeShareLink } from './api';
 import styles from './ShareLinkPanel.module.css';
+import { useT } from '../../shared/i18n';
 
 /**
  * A time-limited public link to the patient's PDF card, e.g. for a lab or another clinic.
  * The backend has no "list my links" endpoint, so we only show the link created in this session.
  */
 export function ShareLinkPanel({ patientId }: { patientId: number }) {
+  const t = useT();
   const create = useCreateShareLink(patientId);
   const revoke = useRevokeShareLink();
   const [link, setLink] = useState<ShareLink | null>(null);
@@ -29,15 +31,15 @@ export function ShareLinkPanel({ patientId }: { patientId: number }) {
     return (
       <div className={styles.panel}>
         <div className={styles.text}>
-          <strong>Поділитися випискою</strong>
-          <span>тимчасове посилання на PDF без входу в систему</span>
+          <strong>{t.doctor.share.title}</strong>
+          <span>{t.doctor.share.lead}</span>
         </div>
         <Button
           variant="soft"
           loading={create.isPending}
           onClick={() => create.mutate(undefined, { onSuccess: setLink })}
         >
-          <Icon name="link" size={14} /> Створити посилання
+          <Icon name="link" size={14} /> {t.doctor.share.create}
         </Button>
         {create.isError && <span className={styles.error}>{errorMessage(create.error)}</span>}
       </div>
@@ -47,18 +49,18 @@ export function ShareLinkPanel({ patientId }: { patientId: number }) {
   return (
     <div className={styles.panel}>
       <div className={styles.text}>
-        <strong>Посилання діє до {formatDateTime(link.expiresAt)}</strong>
+        <strong>{t.doctor.share.validUntil(formatDateTime(link.expiresAt))}</strong>
         <input className={styles.url} value={url} readOnly onFocus={(event) => event.target.select()} />
       </div>
       <Button variant="soft" onClick={copy}>
-        {copied ? '✓ Скопійовано' : 'Копіювати'}
+        {copied ? t.doctor.share.copied : t.doctor.share.copy}
       </Button>
       <Button
         variant="danger"
         loading={revoke.isPending}
         onClick={() => revoke.mutate(link.id, { onSuccess: () => setLink(null) })}
       >
-        Відкликати
+        {t.doctor.share.revoke}
       </Button>
       {revoke.isError && <span className={styles.error}>{errorMessage(revoke.error)}</span>}
     </div>

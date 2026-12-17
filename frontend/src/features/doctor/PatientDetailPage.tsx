@@ -12,8 +12,10 @@ import { VisitTimeline } from '../medical-record/VisitTimeline';
 import { NewVisitForm } from './NewVisitForm';
 import { ShareLinkPanel } from './ShareLinkPanel';
 import styles from './PatientDetailPage.module.css';
+import { useT } from '../../shared/i18n';
 
 export function PatientDetailPage() {
+  const t = useT();
   const patientId = Number(useParams().patientId);
   const profile = useProfile(patientId);
   const allergies = useAllergies(patientId);
@@ -27,7 +29,7 @@ export function PatientDetailPage() {
       <div className={styles.page}>
         <ErrorState error={profile.error} onRetry={() => profile.refetch()} />
         <Link to="/doctor" className={styles.back}>
-          ← До списку пацієнтів
+          {t.doctor.detail.back}
         </Link>
       </div>
     );
@@ -35,26 +37,26 @@ export function PatientDetailPage() {
 
   const patient = profile.data;
   const severe = allergies.data?.filter((allergy) => allergy.severity === 'SEVERE') ?? [];
-  const facts = [formatAge(patient.age), patient.bloodGroup, patient.dateOfBirth && `нар. ${formatDate(patient.dateOfBirth)}`]
+  const facts = [formatAge(patient.age), patient.bloodGroup, patient.dateOfBirth && t.doctor.detail.born(formatDate(patient.dateOfBirth))]
     .filter(Boolean)
     .join(' · ');
 
   return (
     <div className={styles.page}>
-      <nav className={styles.breadcrumbs} aria-label="Навігація">
-        <Link to="/doctor">Мої пацієнти</Link> <span>/</span> <b>{patient.fullName}</b>
+      <nav className={styles.breadcrumbs} aria-label={t.doctor.detail.breadcrumbs}>
+        <Link to="/doctor">{t.nav.myPatients}</Link> <span>/</span> <b>{patient.fullName}</b>
       </nav>
 
       <header className={styles.header}>
         <Avatar name={patient.fullName} size={46} />
         <div className={styles.headerText}>
           <h1 className={styles.name}>{patient.fullName}</h1>
-          <div className={styles.facts}>{facts || 'дані профілю не заповнені'}</div>
+          <div className={styles.facts}>{facts || t.doctor.detail.noProfile}</div>
         </div>
         <div className={styles.headerBadges}>
           {severe.map((allergy) => (
             <Badge key={allergy.id} tone="warning">
-              ⚠ алергія: {allergy.name}
+              {t.doctor.detail.allergy(allergy.name)}
             </Badge>
           ))}
         </div>
@@ -63,13 +65,13 @@ export function PatientDetailPage() {
 
       <div className={styles.grid}>
         <div className={styles.column}>
-          <Card title="Алергії">
+          <Card title={t.doctor.detail.allergies}>
             {allergies.isPending ? <Loader /> : allergies.isError ? <ErrorState error={allergies.error} /> : <AllergyList items={allergies.data} />}
           </Card>
-          <Card title="Хронічні стани">
+          <Card title={t.doctor.detail.conditions}>
             {conditions.isPending ? <Loader /> : conditions.isError ? <ErrorState error={conditions.error} /> : <ConditionList items={conditions.data} />}
           </Card>
-          <Card title="Історія візитів">
+          <Card title={t.doctor.detail.visits}>
             {visits.isPending ? <Loader /> : visits.isError ? <ErrorState error={visits.error} /> : <VisitTimeline visits={visits.data} detailed />}
           </Card>
         </div>
@@ -81,7 +83,7 @@ export function PatientDetailPage() {
           <Card>
             <ShareLinkPanel patientId={patientId} />
           </Card>
-          <Card title="Екстрений контакт">
+          <Card title={t.doctor.detail.emergency}>
             <p className={styles.contact}>
               {patient.emergencyContactName || '—'}
               {patient.emergencyContactPhone && <span> · {patient.emergencyContactPhone}</span>}
@@ -90,7 +92,7 @@ export function PatientDetailPage() {
         </div>
       </div>
 
-      <Card title="Документи пацієнта">
+      <Card title={t.doctor.detail.documents}>
         {documents.isPending ? (
           <Loader />
         ) : documents.isError ? (

@@ -11,8 +11,10 @@ import { useAllergies, useConditions, useDocuments, useVisits } from '../medical
 import { vitalsSummary } from '../medical-record/vitals';
 import { useDeleteReminder, useReminders } from './api';
 import styles from './DashboardPage.module.css';
+import { useT } from '../../shared/i18n';
 
 export function DashboardPage() {
+  const t = useT();
   const user = useCurrentUser();
   const allergies = useAllergies('me');
   const conditions = useConditions('me');
@@ -31,12 +33,12 @@ export function DashboardPage() {
     .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt))[0];
 
   return (
-    <Page title="Огляд" actions={<ExportPdfButton patient="me" patientName={user.fullName} />}>
+    <Page title={t.dashboard.title} actions={<ExportPdfButton patient="me" patientName={user.fullName} />}>
       <div>
-        <h2 className={styles.greeting}>Доброго дня, {firstName(user.fullName)} 👋</h2>
+        <h2 className={styles.greeting}>{t.dashboard.greeting(firstName(user.fullName))}</h2>
         <p className={styles.subtitle}>
-          {lastVisit ? `останній візит ${formatDate(lastVisit.visitDate)}` : 'візитів ще не було'}
-          {nextReminder && ` · найближче нагадування ${formatShortDateTime(nextReminder.dueAt)}`}
+          {lastVisit ? t.dashboard.lastVisit(formatDate(lastVisit.visitDate)) : t.dashboard.noVisits}
+          {nextReminder && t.dashboard.nextReminder(formatShortDateTime(nextReminder.dueAt))}
         </p>
       </div>
 
@@ -46,8 +48,8 @@ export function DashboardPage() {
             <Icon name="clock" size={20} />
           </span>
           <div className={styles.reminderText}>
-            <strong>Нагадування:</strong> {nextReminder.title} —{' '}
-            {isToday(nextReminder.dueAt) ? 'сьогодні' : formatDate(nextReminder.dueAt)} о{' '}
+            <strong>{t.dashboard.reminder}</strong> {nextReminder.title} —{' '}
+            {isToday(nextReminder.dueAt) ? t.dashboard.today : formatDate(nextReminder.dueAt)} {t.dashboard.at}{' '}
             {nextReminder.dueAt.slice(11, 16)}
           </div>
           <Button
@@ -55,7 +57,7 @@ export function DashboardPage() {
             loading={completeReminder.isPending}
             onClick={() => completeReminder.mutate(nextReminder.id)}
           >
-            Позначити виконаним
+            {t.dashboard.markDone}
           </Button>
           {completeReminder.isError && <span className={styles.inlineError}>{errorMessage(completeReminder.error)}</span>}
         </Card>
@@ -63,37 +65,37 @@ export function DashboardPage() {
 
       <div className={styles.stats}>
         <StatCard
-          label="Активні алергії"
+          label={t.dashboard.activeAllergies}
           value={allergies.data?.length}
-          note={allergies.data?.map((allergy) => allergy.name).join(' · ') || 'не зафіксовано'}
+          note={allergies.data?.map((allergy) => allergy.name).join(' · ') || t.common.notRecorded}
           tone="warning"
         />
         <StatCard
-          label="Хронічні стани"
+          label={t.dashboard.chronicConditions}
           value={conditions.data ? activeConditions.length : undefined}
-          note={activeConditions.map((condition) => condition.name).join(' · ') || 'не зафіксовано'}
+          note={activeConditions.map((condition) => condition.name).join(' · ') || t.common.notRecorded}
           tone="info"
         />
         <StatCard
-          label="Останній візит"
+          label={t.dashboard.lastVisitLabel}
           value={lastVisit ? formatDate(lastVisit.visitDate) : visits.data ? '—' : undefined}
-          note={lastVisit ? `лікар ${lastVisit.doctorFullName}` : 'ще не було'}
+          note={lastVisit ? t.dashboard.doctor(lastVisit.doctorFullName) : t.common.notYet}
           small
         />
         <StatCard
-          label="Документи"
+          label={t.dashboard.documents}
           value={documents.data?.length}
-          note={lastDocument ? `останній — ${formatDate(lastDocument.uploadedAt)}` : 'ще немає'}
+          note={lastDocument ? t.dashboard.lastDocument(formatDate(lastDocument.uploadedAt)) : t.dashboard.noDocuments}
         />
       </div>
 
-      <Card title="Останні візити">
+      <Card title={t.dashboard.recentVisits}>
         {visits.isPending ? (
           <Loader />
         ) : visits.isError ? (
           <ErrorState error={visits.error} onRetry={() => visits.refetch()} />
         ) : visits.data.length === 0 ? (
-          <EmptyState>Візитів ще не було</EmptyState>
+          <EmptyState>{t.record.noVisits}</EmptyState>
         ) : (
           <ul className={styles.visitList}>
             {visits.data.slice(0, 4).map((visit, index) => (

@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { ApiError } from './shared/api/client';
 import { AuthProvider } from './shared/auth/AuthContext';
 import { App } from './App';
+import { I18nBoundary } from './shared/i18n/I18nBoundary';
 import './styles/global.css';
 
 const queryClient = new QueryClient({
@@ -27,7 +28,9 @@ createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <App />
+        <I18nBoundary>
+          <App />
+        </I18nBoundary>
       </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,

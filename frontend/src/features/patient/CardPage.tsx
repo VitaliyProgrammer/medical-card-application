@@ -5,23 +5,21 @@ import { ErrorState, Loader } from '../../shared/ui/States';
 import { AllergiesTab, ConditionsTab } from './ClinicalTabs';
 import { ProfileForm } from './ProfileForm';
 import styles from './CardPage.module.css';
+import { useT } from '../../shared/i18n';
 
-const tabs = [
-  { id: 'profile', label: 'Профіль' },
-  { id: 'allergies', label: 'Алергії' },
-  { id: 'conditions', label: 'Хронічні стани' },
-] as const;
+const TABS = ['profile', 'allergies', 'conditions'] as const;
 
-type TabId = (typeof tabs)[number]['id'];
+type TabId = (typeof TABS)[number];
 
 export function CardPage() {
+  const t = useT();
   const [tab, setTab] = useState<TabId>('profile');
   const profile = useProfile('me');
 
   return (
-    <Page title="Моя картка" narrow>
+    <Page title={t.card.title} narrow>
       <div className={styles.tabs} role="tablist">
-        {tabs.map(({ id, label }) => (
+        {TABS.map((id) => (
           <button
             key={id}
             type="button"
@@ -30,7 +28,7 @@ export function CardPage() {
             className={`${styles.tab} ${tab === id ? styles.tabActive : ''}`}
             onClick={() => setTab(id)}
           >
-            {label}
+            {t.card.tabs[id]}
           </button>
         ))}
       </div>

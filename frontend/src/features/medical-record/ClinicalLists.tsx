@@ -1,10 +1,11 @@
 import type { Allergy, Condition } from '../../shared/api/types';
 import { formatDate } from '../../shared/lib/format';
-import { conditionStatusLabel, severityLabel, severityTone } from '../../shared/lib/labels';
+import { severityTone } from '../../shared/lib/labels';
 import { Badge } from '../../shared/ui/Badge';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/States';
 import styles from './ClinicalLists.module.css';
+import { useT } from '../../shared/i18n';
 
 interface ListProps<T> {
   items: T[];
@@ -13,25 +14,26 @@ interface ListProps<T> {
 }
 
 export function AllergyList({ items, onDelete, deletingId }: ListProps<Allergy>) {
-  if (items.length === 0) return <EmptyState>Алергій не зафіксовано</EmptyState>;
+  const t = useT();
+  if (items.length === 0) return <EmptyState>{t.record.noAllergies}</EmptyState>;
   return (
     <ul className={styles.list}>
       {items.map((allergy) => (
         <li key={allergy.id} className={styles.row}>
           <div className={styles.main}>
             <span className={styles.name}>{allergy.name}</span>
-            {allergy.diagnosedAt && <span className={styles.date}>з {formatDate(allergy.diagnosedAt)}</span>}
+            {allergy.diagnosedAt && <span className={styles.date}>{t.common.since(formatDate(allergy.diagnosedAt))}</span>}
           </div>
-          <Badge tone={severityTone[allergy.severity]}>{severityLabel[allergy.severity]}</Badge>
+          <Badge tone={severityTone[allergy.severity]}>{t.labels.severity[allergy.severity]}</Badge>
           {onDelete && (
             <Button
               variant="danger"
               size="sm"
               loading={deletingId === allergy.id}
               onClick={() => onDelete(allergy)}
-              aria-label={`Видалити алергію ${allergy.name}`}
+              aria-label={t.record.deleteAllergy(allergy.name)}
             >
-              Видалити
+              {t.common.delete}
             </Button>
           )}
         </li>
@@ -41,17 +43,18 @@ export function AllergyList({ items, onDelete, deletingId }: ListProps<Allergy>)
 }
 
 export function ConditionList({ items, onDelete, deletingId }: ListProps<Condition>) {
-  if (items.length === 0) return <EmptyState>Хронічних станів не зафіксовано</EmptyState>;
+  const t = useT();
+  if (items.length === 0) return <EmptyState>{t.record.noConditions}</EmptyState>;
   return (
     <ul className={styles.list}>
       {items.map((condition) => (
         <li key={condition.id} className={styles.row}>
           <div className={styles.main}>
             <span className={styles.name}>{condition.name}</span>
-            {condition.diagnosedAt && <span className={styles.date}>з {formatDate(condition.diagnosedAt)}</span>}
+            {condition.diagnosedAt && <span className={styles.date}>{t.common.since(formatDate(condition.diagnosedAt))}</span>}
           </div>
           <Badge tone={condition.status === 'ACTIVE' ? 'info' : 'success'}>
-            {conditionStatusLabel[condition.status]}
+            {t.labels.conditionStatus[condition.status]}
           </Badge>
           {onDelete && (
             <Button
@@ -59,9 +62,9 @@ export function ConditionList({ items, onDelete, deletingId }: ListProps<Conditi
               size="sm"
               loading={deletingId === condition.id}
               onClick={() => onDelete(condition)}
-              aria-label={`Видалити стан ${condition.name}`}
+              aria-label={t.record.deleteCondition(condition.name)}
             >
-              Видалити
+              {t.common.delete}
             </Button>
           )}
         </li>

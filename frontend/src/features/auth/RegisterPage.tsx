@@ -4,6 +4,7 @@ import { useAuth } from '../../shared/auth/useAuth';
 import { homeByRole } from '../../shared/auth/homeByRole';
 import { errorDetails, errorMessage } from '../../shared/lib/errors';
 import { Button } from '../../shared/ui/Button';
+import { useT } from '../../shared/i18n';
 import { offerToSaveCredentials } from '../../shared/lib/credentials';
 import { PasswordField, TextField } from '../../shared/ui/Field';
 import { Alert } from '../../shared/ui/States';
@@ -15,6 +16,7 @@ import { passwordProblem } from './passwordPolicy';
 type Role = 'PATIENT' | 'DOCTOR';
 
 export function RegisterPage() {
+  const t = useT();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -30,7 +32,7 @@ export function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const passwordError = touched ? passwordProblem(password) : null;
-  const repeatError = touched && repeatPassword !== password ? 'Паролі не збігаються' : null;
+  const repeatError = touched && repeatPassword !== password ? t.auth.register.mismatch : null;
 
   async function suggestPassword() {
     try {
@@ -58,7 +60,7 @@ export function RegisterPage() {
       offerToSaveCredentials(email.trim(), password, fullName.trim());
       navigate(homeByRole[user.role], { replace: true });
     } catch (caught) {
-      setError(errorMessage(caught, { 409: 'Не вдалося зареєструватись з цією поштою' }));
+      setError(errorMessage(caught, { 409: t.auth.register.conflict }));
       setDetails(errorDetails(caught));
     } finally {
       setSubmitting(false);
@@ -66,8 +68,8 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout title="Реєстрація" subtitle="створіть кабінет за хвилину">
-      <div className={styles.tabs} role="tablist" aria-label="Тип акаунту">
+    <AuthLayout title={t.auth.register.title} subtitle={t.auth.register.subtitle}>
+      <div className={styles.tabs} role="tablist" aria-label={t.auth.register.accountType}>
         {(['PATIENT', 'DOCTOR'] as const).map((value) => (
           <button
             key={value}
@@ -77,7 +79,7 @@ export function RegisterPage() {
             className={`${styles.tab} ${role === value ? styles.tabActive : ''}`}
             onClick={() => setRole(value)}
           >
-            {value === 'PATIENT' ? 'Я пацієнт' : 'Я лікар'}
+            {value === 'PATIENT' ? t.auth.iAmPatient : t.auth.iAmDoctor}
           </button>
         ))}
       </div>
@@ -87,16 +89,16 @@ export function RegisterPage() {
           <Alert details={details}>{error}</Alert>
         )}
         <TextField
-          label="Імʼя та прізвище"
+          label={t.auth.register.fullName}
           name="name"
           autoComplete="name"
           required
           value={fullName}
-          error={touched && !fullName.trim() ? 'Вкажіть імʼя' : undefined}
+          error={touched && !fullName.trim() ? t.auth.register.fullNameRequired : undefined}
           onChange={(event) => setFullName(event.target.value)}
         />
         <TextField
-          label="Електронна пошта"
+          label={t.auth.email}
           type="email"
           name="email"
           autoComplete="username"
@@ -105,23 +107,23 @@ export function RegisterPage() {
           onChange={(event) => setEmail(event.target.value)}
         />
         <PasswordField
-          label="Пароль"
+          label={t.auth.password}
           name="new-password"
           autoComplete="new-password"
           revealed={showPasswords}
           onToggleReveal={() => setShowPasswords((shown) => !shown)}
           value={password}
           error={passwordError ?? undefined}
-          hint="8–64 символи: великі й малі літери, цифра, спецсимвол"
+          hint={t.auth.register.passwordHint}
           onChange={(event) => setPassword(event.target.value)}
         />
         <div className={styles.passwordRow}>
           <button type="button" className={styles.link} onClick={suggestPassword}>
-            Згенерувати надійний пароль
+            {t.auth.register.generate}
           </button>
         </div>
         <PasswordField
-          label="Повторіть пароль"
+          label={t.auth.register.repeat}
           name="confirm-password"
           autoComplete="new-password"
           revealed={showPasswords}
@@ -131,14 +133,14 @@ export function RegisterPage() {
           onChange={(event) => setRepeatPassword(event.target.value)}
         />
         <Button type="submit" size="lg" fullWidth loading={submitting} disabled={!email}>
-          Створити акаунт
+          {t.auth.register.submit}
         </Button>
       </form>
 
       <p className={styles.bottom}>
-        Вже маєте акаунт?{' '}
+        {t.auth.register.haveAccount}{' '}
         <Link to="/login" className={styles.link}>
-          Увійти
+          {t.auth.register.login}
         </Link>
       </p>
     </AuthLayout>

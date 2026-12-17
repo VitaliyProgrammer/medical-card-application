@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 import { errorMessage } from '../lib/errors';
 import { Button } from './Button';
 import { Icon } from './Icon';
+import { messages, useT } from '../i18n';
 import styles from './States.module.css';
 
-export function Loader({ label = 'Завантаження…' }: { label?: string }) {
+export function Loader({ label = messages().common.loading }: { label?: string }) {
   return (
     <div className={styles.state} role="status">
       <span className={styles.spinner} aria-hidden="true" />
@@ -14,12 +15,13 @@ export function Loader({ label = 'Завантаження…' }: { label?: stri
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const t = useT();
   return (
     <div className={`${styles.state} ${styles.error}`} role="alert">
       <span>{errorMessage(error)}</span>
       {onRetry && (
         <Button variant="soft" size="sm" onClick={onRetry}>
-          Спробувати ще раз
+          {t.common.retry}
         </Button>
       )}
     </div>

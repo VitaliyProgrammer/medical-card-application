@@ -5,6 +5,7 @@ import { Button } from '../../shared/ui/Button';
 import { Icon } from '../../shared/ui/Icon';
 import { downloadCardPdf, type PatientRef } from './api';
 import styles from './ExportPdfButton.module.css';
+import { useT } from '../../shared/i18n';
 
 interface ExportPdfButtonProps {
   patient: PatientRef;
@@ -17,6 +18,7 @@ interface ExportPdfButtonProps {
  * links), so the frontend only downloads it with the access token attached.
  */
 export function ExportPdfButton({ patient, patientName, variant = 'primary' }: ExportPdfButtonProps) {
+  const t = useT();
   const [busy, setBusy] = useState<'open' | 'save' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,7 +27,7 @@ export function ExportPdfButton({ patient, patientName, variant = 'primary' }: E
     setError(null);
     try {
       const file = await downloadCardPdf(patient);
-      saveFile({ ...file, fileName: buildFileName(patientName) });
+      saveFile({ ...file, fileName: buildFileName(t.record.pdf.fileName, patientName) });
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
@@ -56,20 +58,20 @@ export function ExportPdfButton({ patient, patientName, variant = 'primary' }: E
           onClick={handleOpen}
           loading={busy === 'open'}
           disabled={busy !== null}
-          title="Відкрити виписку в новій вкладці, щоб переглянути або надрукувати"
+          title={t.record.pdf.viewHint}
         >
           {busy !== 'open' && <Icon name="eye" size={14} />}
-          Переглянути PDF
+          {t.record.pdf.view}
         </Button>
         <Button
           variant={variant}
           onClick={handleSave}
           loading={busy === 'save'}
           disabled={busy !== null}
-          title="Зберегти виписку з медичної картки у файл"
+          title={t.record.pdf.downloadHint}
         >
           {busy !== 'save' && <Icon name="download" size={14} />}
-          Завантажити PDF
+          {t.record.pdf.download}
         </Button>
       </div>
       {error && (
@@ -81,8 +83,8 @@ export function ExportPdfButton({ patient, patientName, variant = 'primary' }: E
   );
 }
 
-function buildFileName(patientName?: string): string {
+function buildFileName(prefix: string, patientName?: string): string {
   const date = new Date().toISOString().slice(0, 10);
   const name = patientName ? `_${patientName.replace(/\s+/g, '_')}` : '';
-  return `Виписка${name}_${date}.pdf`;
+  return `${prefix}${name}_${date}.pdf`;
 }

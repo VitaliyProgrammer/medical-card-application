@@ -1,6 +1,7 @@
 import { useCallback, useId, useRef, useState } from 'react';
 import { DayPicker } from 'react-day-picker';
-import { uk } from 'react-day-picker/locale';
+import { enGB, uk } from 'react-day-picker/locale';
+import { useLanguage, useT } from '../i18n';
 import 'react-day-picker/style.css';
 import styles from './DateField.module.css';
 import fieldStyles from './Field.module.css';
@@ -21,8 +22,6 @@ function toIsoDate(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-const longDate = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
-const monthName = new Intl.DateTimeFormat('uk-UA', { month: 'long' });
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 interface DateFieldProps {
@@ -44,12 +43,16 @@ export function DateField({
   onChange,
   max,
   min = new Date(1900, 0, 1),
-  placeholder = 'Оберіть дату',
+  placeholder,
   align = 'start',
   error,
   className,
 }: DateFieldProps) {
   const id = useId();
+  const t = useT();
+  const language = useLanguage();
+  const longDate = new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'long', year: 'numeric' });
+  const monthName = new Intl.DateTimeFormat(t.locale, { month: 'long' });
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -86,7 +89,7 @@ export function DateField({
         onClick={() => setOpen((current) => !current)}
       >
         <span className={selected ? picker.value : picker.placeholder}>
-          {selected ? longDate.format(selected).replace(/\s*р\.$/, '') : placeholder}
+          {selected ? longDate.format(selected).replace(/\s*р\.$/, '') : (placeholder ?? t.common.chooseDate)}
         </span>
         <Icon name="calendar" size={18} />
       </button>
@@ -101,7 +104,7 @@ export function DateField({
           <DayPicker
             className={styles.calendar}
             mode="single"
-            locale={uk}
+            locale={language === 'uk' ? uk : enGB}
             weekStartsOn={1}
             captionLayout="dropdown"
             reverseYears
@@ -117,7 +120,7 @@ export function DateField({
           {selected && (
             <div className={styles.footer}>
               <button type="button" className={styles.clear} onClick={() => choose(undefined)}>
-                Очистити
+                {t.common.clear}
               </button>
             </div>
           )}

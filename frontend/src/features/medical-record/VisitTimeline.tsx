@@ -3,6 +3,7 @@ import { formatDateTime } from '../../shared/lib/format';
 import { EmptyState } from '../../shared/ui/States';
 import styles from './VisitTimeline.module.css';
 import { vitalsSummary } from './vitals';
+import { useT } from '../../shared/i18n';
 
 interface VisitTimelineProps {
   visits: Visit[];
@@ -11,8 +12,9 @@ interface VisitTimelineProps {
 }
 
 export function VisitTimeline({ visits, detailed = false }: VisitTimelineProps) {
+  const t = useT();
   if (visits.length === 0) {
-    return <EmptyState>Візитів ще не було</EmptyState>;
+    return <EmptyState>{t.record.noVisits}</EmptyState>;
   }
   return (
     <ol className={styles.timeline}>

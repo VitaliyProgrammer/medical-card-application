@@ -9,10 +9,12 @@ import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { EmptyState, ErrorState, Loader } from '../../shared/ui/States';
 import styles from './AuditPage.module.css';
+import { useT } from '../../shared/i18n';
 
 const SIZE = 20;
 
 export function AuditPage() {
+  const t = useT();
   const [page, setPage] = useState(0);
   const entries = useQuery({
     queryKey: ['admin', 'audit', page],
@@ -21,24 +23,24 @@ export function AuditPage() {
   });
 
   return (
-    <Page title="Журнал аудиту" meta={entries.data ? `${entries.data.totalElements} записів` : undefined}>
+    <Page title={t.admin.title} meta={entries.data ? t.units.entries(entries.data.totalElements) : undefined}>
       <Card>
         {entries.isPending ? (
           <Loader />
         ) : entries.isError ? (
           <ErrorState error={entries.error} onRetry={() => entries.refetch()} />
         ) : entries.data.content.length === 0 ? (
-          <EmptyState>Записів немає</EmptyState>
+          <EmptyState>{t.admin.empty}</EmptyState>
         ) : (
           <div className={styles.scroll}>
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Час</th>
-                  <th>Хто</th>
-                  <th>Дія</th>
-                  <th>Обʼєкт</th>
-                  <th>Результат</th>
+                  <th>{t.admin.time}</th>
+                  <th>{t.admin.who}</th>
+                  <th>{t.admin.action}</th>
+                  <th>{t.admin.target}</th>
+                  <th>{t.admin.result}</th>
                 </tr>
               </thead>
               <tbody>
@@ -60,13 +62,13 @@ export function AuditPage() {
         {entries.data && entries.data.totalPages > 1 && (
           <div className={styles.footer}>
             <Button variant="secondary" size="sm" disabled={entries.data.first} onClick={() => setPage((p) => p - 1)}>
-              ‹ Новіші
+              {t.admin.newer}
             </Button>
             <span>
               {entries.data.number + 1} / {entries.data.totalPages}
             </span>
             <Button variant="secondary" size="sm" disabled={entries.data.last} onClick={() => setPage((p) => p + 1)}>
-              Старіші ›
+              {t.admin.older}
             </Button>
           </div>
         )}

@@ -1,4 +1,5 @@
 import { tokenStore } from './tokenStore';
+import { getLanguage } from '../i18n/language';
 import type { LoginResponse } from './types';
 
 export class ApiError extends Error {
@@ -57,8 +58,8 @@ async function doRefresh(): Promise<string | null> {
 
 function withAuth(init: RequestInit, token: string | null): RequestInit {
   const headers = new Headers(init.headers);
-  // Validation messages come back in this language (Spring picks ValidationMessages_uk).
-  headers.set('Accept-Language', 'uk');
+  // Validation messages come back in the interface language (Spring picks ValidationMessages_<lang>).
+  headers.set('Accept-Language', getLanguage());
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }

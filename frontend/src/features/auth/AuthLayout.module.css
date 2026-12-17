@@ -110,3 +110,10 @@
     padding: 28px 22px;
   }
 }
+
+.language {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 2;
+}

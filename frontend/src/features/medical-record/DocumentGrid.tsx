@@ -2,12 +2,12 @@ import { useState } from 'react';
 import type { MedicalDocument } from '../../shared/api/types';
 import { errorMessage } from '../../shared/lib/errors';
 import { formatDate, formatFileSize } from '../../shared/lib/format';
-import { documentTypeLabel } from '../../shared/lib/labels';
 import { saveFile } from '../../shared/lib/saveFile';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/States';
 import { downloadDocument, type PatientRef } from './api';
 import styles from './DocumentGrid.module.css';
+import { useT } from '../../shared/i18n';
 
 function extension(document: MedicalDocument): string {
   if (document.contentType === 'application/pdf') return 'PDF';
@@ -24,6 +24,7 @@ interface DocumentGridProps {
 }
 
 export function DocumentGrid({ patient, documents, onDelete, deletingId }: DocumentGridProps) {
+  const t = useT();
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,7 +41,7 @@ export function DocumentGrid({ patient, documents, onDelete, deletingId }: Docum
   }
 
   if (documents.length === 0) {
-    return <EmptyState>Документів поки немає</EmptyState>;
+    return <EmptyState>{t.record.noDocuments}</EmptyState>;
   }
 
   return (
@@ -62,12 +63,12 @@ export function DocumentGrid({ patient, documents, onDelete, deletingId }: Docum
                     {document.originalFileName}
                   </div>
                   <div className={styles.type}>
-                    {documentTypeLabel[document.documentType]} · {formatFileSize(document.fileSize)}
+                    {t.labels.documentType[document.documentType]} · {formatFileSize(document.fileSize)}
                   </div>
                 </div>
               </div>
               <div className={styles.meta}>
-                додав: {document.uploadedByFullName} · {formatDate(document.uploadedAt)}
+                {t.record.uploadedBy(document.uploadedByFullName, formatDate(document.uploadedAt))}
               </div>
               <div className={styles.actions}>
                 <Button
@@ -76,7 +77,7 @@ export function DocumentGrid({ patient, documents, onDelete, deletingId }: Docum
                   loading={downloadingId === document.id}
                   onClick={() => handleDownload(document)}
                 >
-                  Завантажити
+                  {t.common.download}
                 </Button>
                 {onDelete && (
                   <Button
@@ -85,7 +86,7 @@ export function DocumentGrid({ patient, documents, onDelete, deletingId }: Docum
                     loading={deletingId === document.id}
                     onClick={() => onDelete(document)}
                   >
-                    Видалити
+                    {t.common.delete}
                   </Button>
                 )}
               </div>

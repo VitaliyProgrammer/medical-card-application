@@ -1,30 +1,7 @@
 import type { BadgeTone } from '../ui/Badge';
-import type { AllergySeverity, ConditionStatus, DocumentType, ReminderType } from '../api/types';
+import type { AllergySeverity } from '../api/types';
 
-export const severityLabel: Record<AllergySeverity, string> = {
-  MILD: 'легка',
-  MODERATE: 'помірна',
-  SEVERE: 'важка',
-};
-
-export const conditionStatusLabel: Record<ConditionStatus, string> = {
-  ACTIVE: 'активний',
-  RESOLVED: 'вилікувано',
-};
-
-export const documentTypeLabel: Record<DocumentType, string> = {
-  LAB_RESULT: 'Аналізи',
-  IMAGING: 'Знімки',
-  DISCHARGE_SUMMARY: 'Виписки',
-  PRESCRIPTION: 'Рецепти',
-  OTHER: 'Інше',
-};
-
-export const reminderTypeLabel: Record<ReminderType, string> = {
-  MEDICATION: 'Ліки',
-  APPOINTMENT: 'Прийом',
-};
-
+// Texts for these values live in the i18n dictionaries (t.labels.*); only the colours are here.
 export const severityTone: Record<AllergySeverity, BadgeTone> = {
   MILD: 'warning',
   MODERATE: 'warning',

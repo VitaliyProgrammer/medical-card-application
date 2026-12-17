@@ -24,15 +24,15 @@ const PatientDetailPage = lazy(() =>
 const AuditPage = lazy(() => import('./features/admin/AuditPage').then((m) => ({ default: m.AuditPage })));
 
 const patientNav: NavItem[] = [
-  { to: '/patient', label: 'Огляд', end: true },
-  { to: '/patient/card', label: 'Моя картка' },
-  { to: '/patient/documents', label: 'Документи' },
-  { to: '/patient/visits', label: 'Візити' },
-  { to: '/patient/settings', label: 'Налаштування' },
+  { to: '/patient', label: (t) => t.nav.overview, end: true },
+  { to: '/patient/card', label: (t) => t.nav.myCard },
+  { to: '/patient/documents', label: (t) => t.nav.documents },
+  { to: '/patient/visits', label: (t) => t.nav.visits },
+  { to: '/patient/settings', label: (t) => t.nav.settings },
 ];
 
-const doctorNav: NavItem[] = [{ to: '/doctor', label: 'Мої пацієнти' }];
-const adminNav: NavItem[] = [{ to: '/admin', label: 'Журнал аудиту', end: true }];
+const doctorNav: NavItem[] = [{ to: '/doctor', label: (t) => t.nav.myPatients }];
+const adminNav: NavItem[] = [{ to: '/admin', label: (t) => t.nav.audit, end: true }];
 
 function RootRedirect() {
   const { status, user } = useAuth();
@@ -52,7 +52,7 @@ const router = createBrowserRouter([
     path: '/patient',
     element: (
       <RequireRole role="PATIENT">
-        <AppLayout nav={patientNav} roleLabel="пацієнт" />
+        <AppLayout nav={patientNav} roleLabel={(t) => t.nav.rolePatient} />
       </RequireRole>
     ),
     children: [
@@ -67,7 +67,12 @@ const router = createBrowserRouter([
     path: '/doctor',
     element: (
       <RequireRole role="DOCTOR">
-        <AppLayout nav={doctorNav} caption="кабінет лікаря" roleLabel="лікар" avatarTone="info" />
+        <AppLayout
+          nav={doctorNav}
+          caption={(t) => t.nav.doctorCaption}
+          roleLabel={(t) => t.nav.roleDoctor}
+          avatarTone="info"
+        />
       </RequireRole>
     ),
     children: [
@@ -79,7 +84,12 @@ const router = createBrowserRouter([
     path: '/admin',
     element: (
       <RequireRole role="ADMIN">
-        <AppLayout nav={adminNav} caption="адміністратор" roleLabel="адміністратор" avatarTone="info" />
+        <AppLayout
+          nav={adminNav}
+          caption={(t) => t.nav.adminCaption}
+          roleLabel={(t) => t.nav.roleAdmin}
+          avatarTone="info"
+        />
       </RequireRole>
     ),
     children: [{ index: true, element: lazyPage(<AuditPage />) }],

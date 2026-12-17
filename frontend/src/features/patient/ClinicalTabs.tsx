@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { AllergySeverity, ConditionStatus } from '../../shared/api/types';
 import { errorDetails, errorMessage } from '../../shared/lib/errors';
-import { conditionStatusLabel, severityLabel } from '../../shared/lib/labels';
 import { Button } from '../../shared/ui/Button';
 import { DateField } from '../../shared/ui/DateField';
 import { TextField } from '../../shared/ui/Field';
@@ -12,17 +11,14 @@ import { AllergyList, ConditionList } from '../medical-record/ClinicalLists';
 import { useAllergies, useConditions } from '../medical-record/api';
 import { useAddAllergy, useAddCondition, useDeleteAllergy, useDeleteCondition } from './api';
 import styles from './Form.module.css';
+import { useT } from '../../shared/i18n';
 
-const SEVERITY_OPTIONS = (Object.keys(severityLabel) as AllergySeverity[]).map((value) => ({
-  value,
-  label: severityLabel[value],
-}));
-const STATUS_OPTIONS = (Object.keys(conditionStatusLabel) as ConditionStatus[]).map((value) => ({
-  value,
-  label: conditionStatusLabel[value],
-}));
+const SEVERITIES: AllergySeverity[] = ['MILD', 'MODERATE', 'SEVERE'];
+const STATUSES: ConditionStatus[] = ['ACTIVE', 'RESOLVED'];
 
 export function AllergiesTab() {
+  const t = useT();
+  const severityOptions = SEVERITIES.map((value) => ({ value, label: t.labels.severity[value] }));
   const allergies = useAllergies('me');
   const add = useAddAllergy();
   const remove = useDeleteAllergy();
@@ -47,11 +43,11 @@ export function AllergiesTab() {
   return (
     <>
       <form className={styles.inlineForm} onSubmit={handleSubmit}>
-        <TextField label="Алерген" placeholder="напр. Пеніцилін" value={name} onChange={(e) => setName(e.target.value)} />
-        <SelectField label="Тяжкість" value={severity} options={SEVERITY_OPTIONS} onChange={setSeverity} />
-        <DateField label="Діагностовано" max={new Date()} align="end" value={diagnosedAt} onChange={setDiagnosedAt} />
+        <TextField label={t.card.allergen} placeholder={t.card.allergenPlaceholder} value={name} onChange={(e) => setName(e.target.value)} />
+        <SelectField label={t.card.severity} value={severity} options={severityOptions} onChange={setSeverity} />
+        <DateField label={t.card.diagnosed} max={new Date()} align="end" value={diagnosedAt} onChange={setDiagnosedAt} />
         <Button type="submit" loading={add.isPending} disabled={!name.trim()}>
-          <Icon name="plus" size={14} /> Додати
+          <Icon name="plus" size={14} /> {t.common.add}
         </Button>
         {add.isError && (
           <div className={styles.formError}>
@@ -68,7 +64,7 @@ export function AllergiesTab() {
           items={allergies.data}
           deletingId={remove.isPending ? remove.variables : null}
           onDelete={(allergy) => {
-            if (window.confirm(`Видалити алергію «${allergy.name}»?`)) remove.mutate(allergy.id);
+            if (window.confirm(t.card.confirmDeleteAllergy(allergy.name))) remove.mutate(allergy.id);
           }}
         />
       )}
@@ -77,6 +73,8 @@ export function AllergiesTab() {
 }
 
 export function ConditionsTab() {
+  const t = useT();
+  const statusOptions = STATUSES.map((value) => ({ value, label: t.labels.conditionStatus[value] }));
   const conditions = useConditions('me');
   const add = useAddCondition();
   const remove = useDeleteCondition();
@@ -102,15 +100,15 @@ export function ConditionsTab() {
     <>
       <form className={styles.inlineForm} onSubmit={handleSubmit}>
         <TextField
-          label="Стан"
-          placeholder="напр. Гіпертонія I ст."
+          label={t.card.condition}
+          placeholder={t.card.conditionPlaceholder}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <SelectField label="Статус" value={status} options={STATUS_OPTIONS} onChange={setStatus} />
-        <DateField label="Діагностовано" max={new Date()} align="end" value={diagnosedAt} onChange={setDiagnosedAt} />
+        <SelectField label={t.card.status} value={status} options={statusOptions} onChange={setStatus} />
+        <DateField label={t.card.diagnosed} max={new Date()} align="end" value={diagnosedAt} onChange={setDiagnosedAt} />
         <Button type="submit" loading={add.isPending} disabled={!name.trim()}>
-          <Icon name="plus" size={14} /> Додати
+          <Icon name="plus" size={14} /> {t.common.add}
         </Button>
         {add.isError && (
           <div className={styles.formError}>
@@ -127,7 +125,7 @@ export function ConditionsTab() {
           items={conditions.data}
           deletingId={remove.isPending ? remove.variables : null}
           onDelete={(condition) => {
-            if (window.confirm(`Видалити «${condition.name}»?`)) remove.mutate(condition.id);
+            if (window.confirm(t.card.confirmDelete(condition.name))) remove.mutate(condition.id);
           }}
         />
       )}

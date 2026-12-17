@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { errorMessage } from '../../shared/lib/errors';
 import { Button } from '../../shared/ui/Button';
+import { useT } from '../../shared/i18n';
 import { PasswordField, TextField } from '../../shared/ui/Field';
 import { Alert } from '../../shared/ui/States';
 import { authApi } from './api';
@@ -10,6 +11,7 @@ import styles from './AuthForm.module.css';
 import { passwordProblem } from './passwordPolicy';
 
 export function ResetPasswordPage() {
+  const t = useT();
   const [params] = useSearchParams();
   const [token, setToken] = useState(params.get('token') ?? '');
   const [password, setPassword] = useState('');
@@ -30,30 +32,30 @@ export function ResetPasswordPage() {
       await authApi.resetPassword(token.trim(), password, confirm);
       setDone(true);
     } catch (caught) {
-      setError(errorMessage(caught, { 401: 'Код недійсний або застарів. Запросіть новий.' }));
+      setError(errorMessage(caught, { 401: t.auth.reset.invalidCode }));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <AuthLayout title="Новий пароль" subtitle="вставте код із листа та придумайте пароль">
+    <AuthLayout title={t.auth.reset.title} subtitle={t.auth.reset.subtitle}>
       {done ? (
         <div className={styles.form}>
-          <Alert tone="success">Пароль змінено. Тепер можна увійти з новим паролем.</Alert>
+          <Alert tone="success">{t.auth.reset.done}</Alert>
         </div>
       ) : (
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           {error && <Alert>{error}</Alert>}
           <TextField
-            label="Код з листа"
+            label={t.auth.reset.code}
             autoComplete="one-time-code"
             value={token}
-            error={touched && !token.trim() ? 'Вставте код із листа' : undefined}
+            error={touched && !token.trim() ? t.auth.reset.codeRequired : undefined}
             onChange={(event) => setToken(event.target.value)}
           />
           <PasswordField
-            label="Новий пароль"
+            label={t.auth.reset.newPassword}
             name="new-password"
             autoComplete="new-password"
             revealed={showPasswords}
@@ -63,23 +65,23 @@ export function ResetPasswordPage() {
             onChange={(event) => setPassword(event.target.value)}
           />
           <PasswordField
-            label="Повторіть пароль"
+            label={t.auth.reset.repeat}
             name="confirm-password"
             autoComplete="new-password"
             revealed={showPasswords}
             onToggleReveal={() => setShowPasswords((shown) => !shown)}
             value={confirm}
-            error={touched && confirm !== password ? 'Паролі не збігаються' : undefined}
+            error={touched && confirm !== password ? t.auth.reset.mismatch : undefined}
             onChange={(event) => setConfirm(event.target.value)}
           />
           <Button type="submit" size="lg" fullWidth loading={submitting}>
-            Зберегти пароль
+            {t.auth.reset.submit}
           </Button>
         </form>
       )}
       <p className={styles.bottom}>
         <Link to="/login" className={styles.link}>
-          ← До входу
+          {t.auth.reset.back}
         </Link>
       </p>
     </AuthLayout>
