@@ -1,4 +1,4 @@
-# 🩺 Medical Card (Taborovets) - Spring Boot Back-End
+# 🩺 Medical Card (Taborovets) - Spring Boot + React
 
 ![CI](https://github.com/VitaliyProgrammer/medical-card-application/actions/workflows/ci.yml/badge.svg)
 ![Java](https://img.shields.io/badge/Java-17-blue)
@@ -16,11 +16,15 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-blue)
 ![Testing](https://img.shields.io/badge/Testing-JUnit%205%20%7C%20Mockito%20%7C%20Testcontainers-blueviolet)
 ![Swagger](https://img.shields.io/badge/Swagger-OpenAPI-85EA2D)
+![React](https://img.shields.io/badge/React-19-61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6)
+![i18n](https://img.shields.io/badge/i18n-Ukrainian%20%7C%20English-ff9f1c)
 
 ## 📌 Introduction
 
 **Medical Card** (brand name **Taborovets**) is a personal health record (PHR)
-back-end developed as part of my Java back-end engineering learning journey.
+system developed as part of my Java back-end engineering learning journey: a
+Spring Boot API plus a React + TypeScript web app on top of it.
 It replicates the core functionality of a real clinic system and demonstrates
 how a production-grade service handles:
 
@@ -28,6 +32,7 @@ how a production-grade service handles:
 - doctor-side access, scoped strictly to assigned patients
 - clinical data entry (visits, allergies, chronic conditions)
 - document storage, PDF export, and controlled external sharing
+- a bilingual (Ukrainian / English) web app and PDF extract
 
 The goal of this project is not simply to build CRUD endpoints, but to design
 a **clean, scalable, and secure architecture** that follows production-grade
@@ -112,7 +117,10 @@ testing.
 - `@Scheduled` cron job flags overdue ones every 5 minutes
 
 📄 **PDF export & temporary share link**
-- Thymeleaf template rendered to PDF via openhtmltopdf
+- Thymeleaf template rendered to PDF via openhtmltopdf, with embedded
+  Inter and Lora fonts (full Cyrillic support)
+- Ukrainian or English, picked from the request's `Accept-Language`
+  (`messages.properties` / `messages_en.properties`)
 - A doctor can generate a 48-hour public, tokenized link that reuses the
   exact same export pipeline — no separate rendering code path
 - The token is stored only as a SHA-256 hash, every public download is
@@ -125,6 +133,8 @@ testing.
 ✅ **Validation**
 - Spring Validation annotations on every DTO, plus a custom `@PasswordMatch`
   validator
+- Messages come from `ValidationMessages.properties` (English) and
+  `ValidationMessages_uk.properties`, chosen by `Accept-Language`
 
 🔐 **Security**
 - Short-lived JWT access tokens (15 min) with a separate, DB-backed,
@@ -216,7 +226,8 @@ locally.
 - **Docker** — a multi-stage build compiles the application from source with
   the Maven wrapper, then runs it on a slim Java runtime as a non-root user,
   with `curl` for its own container healthcheck against `/actuator/health`
-- **Docker Compose** — orchestrates four containers:
+- **Docker Compose** — orchestrates five containers:
+  - React web app served by nginx, which also proxies `/api` to the backend
   - Spring Boot application
   - MySQL database (with a healthcheck gate before the app starts)
   - MinIO (S3-compatible object storage, with its own healthcheck gate)
@@ -249,7 +260,7 @@ The steps below explain each command.
 
 - **Docker** with **Docker Compose v2** (Docker Desktop on Windows/macOS
   includes both) — Java, Maven and MySQL are **not** needed on the host
-- Free ports **8080** (API) and **9001** (MinIO console)
+- Free ports **3000** (web app), **8080** (API) and **9001** (MinIO console)
 
 ```bash
 docker --version
@@ -298,7 +309,7 @@ This command will:
 Check that everything is up:
 
 ```bash
-docker compose ps                              # all four services "healthy"
+docker compose ps                              # app, db, MinIO, Redis "healthy", frontend "up"
 curl http://localhost:8080/actuator/health     # {"status":"UP"}
 ```
 
@@ -381,11 +392,11 @@ visit, etc.) — see Swagger UI for the full list.
 
 ## 💻 Front-End (React + TypeScript)
 
-The `frontend/` folder holds the web app built from the agreed **Pulse** mockup:
-a patient cabinet (overview, medical card, documents, visit history, doctors and
-reminders), a doctor cabinet (patients list, patient card, new visit, share link)
-and an admin audit log. The **medical card extract** is a PDF rendered by the
-backend (`GET /api/patients/me/export`) and downloaded by the app.
+The `frontend/` folder holds the web app: a patient cabinet (overview, medical
+card, documents, visits, doctors and reminders), a doctor cabinet (patients
+list, patient card, new visit, share link) and an admin audit log. The key
+feature, the **medical card extract**, is a PDF rendered by the backend
+(`GET /api/patients/me/export`) that the app opens or downloads.
 
 | Layer | Choice |
 |---|---|
@@ -394,8 +405,25 @@ backend (`GET /api/patients/me/export`) and downloaded by the app.
 | Routing | React Router 7, one lazy chunk per role |
 | Server state | TanStack Query 5 |
 | Auth | access token in memory, refresh token in storage, single-flight refresh |
+| i18n | own typed dictionaries (`uk.ts` is the source, `en.ts` must match its shape) |
+| Pickers | react-day-picker calendar and an ARIA select-only combobox, one shared style |
 | Tests | Vitest 3 + Testing Library |
 | Serving | nginx (Docker), which also proxies `/api` to the backend (no CORS) |
+
+A few decisions worth calling out:
+
+- **Ukrainian / English switch** on the sign-in pages. The choice is stored in
+  `localStorage` and sent as `Accept-Language`, so server validation messages
+  and the PDF extract follow it too. A missing English text fails the build.
+- **Own date and select pickers** instead of native `<input type="date">` and
+  `<select>`, whose popups the browser draws and CSS cannot style. They keep
+  keyboard support (arrows, Enter, Escape) and screen-reader roles.
+- **Password-manager friendly** auth forms: real password inputs with
+  `username` / `new-password` hints, a server-generated strong password on
+  sign-up and password reset, and an explicit "save password" prompt in
+  Chromium browsers.
+- **Validation in two places**: the forms check the same rules as the backend
+  DTOs for instant feedback, and the backend still re-checks everything.
 
 Run it against the backend for development (Node 20+):
 
@@ -410,7 +438,8 @@ npm run lint && npm run build
 ## Running the tests
 
 ```bash
-./mvnw test
+./mvnw verify                      # backend: Checkstyle + unit + integration tests
+cd frontend && npm test            # frontend: Vitest
 ```
 
 Unit tests (Mockito) run with no external dependencies. Repository/controller
