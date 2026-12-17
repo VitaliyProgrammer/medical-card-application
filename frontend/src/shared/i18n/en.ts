@@ -87,6 +87,7 @@ export const en: Messages = {
     password: 'Password',
     iAmPatient: "I'm a patient",
     iAmDoctor: "I'm a doctor",
+    generatePassword: 'Generate a strong password',
     login: {
       title: 'Sign in',
       subtitle: 'Personal medical card',
@@ -105,7 +106,6 @@ export const en: Messages = {
       fullName: 'Full name',
       fullNameRequired: 'Enter your name',
       passwordHint: '8–64 characters: upper- and lowercase letters, a digit, a special character',
-      generate: 'Generate a strong password',
       repeat: 'Repeat password',
       mismatch: "Passwords don't match",
       submit: 'Create account',

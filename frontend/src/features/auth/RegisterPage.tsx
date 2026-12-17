@@ -119,7 +119,7 @@ export function RegisterPage() {
         />
         <div className={styles.passwordRow}>
           <button type="button" className={styles.link} onClick={suggestPassword}>
-            {t.auth.register.generate}
+            {t.auth.generatePassword}
           </button>
         </div>
         <PasswordField

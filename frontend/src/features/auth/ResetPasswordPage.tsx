@@ -22,6 +22,18 @@ export function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Same generator as on sign-up: the backend suggests a password that passes its own policy.
+  async function suggestPassword() {
+    try {
+      const { password: suggestion } = await authApi.passwordSuggestion();
+      setPassword(suggestion);
+      setConfirm(suggestion);
+      setShowPasswords(true);
+    } catch (caught) {
+      setError(errorMessage(caught));
+    }
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setTouched(true);
@@ -64,6 +76,11 @@ export function ResetPasswordPage() {
             error={touched ? (passwordProblem(password) ?? undefined) : undefined}
             onChange={(event) => setPassword(event.target.value)}
           />
+          <div className={styles.passwordRow}>
+            <button type="button" className={styles.link} onClick={suggestPassword}>
+              {t.auth.generatePassword}
+            </button>
+          </div>
           <PasswordField
             label={t.auth.reset.repeat}
             name="confirm-password"

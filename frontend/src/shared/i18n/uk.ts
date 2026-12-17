@@ -88,6 +88,7 @@ export const uk = {
     password: 'Пароль',
     iAmPatient: 'Я пацієнт',
     iAmDoctor: 'Я лікар',
+    generatePassword: 'Згенерувати надійний пароль',
     login: {
       title: 'Вхід до кабінету',
       subtitle: 'Персональна медична картка',
@@ -106,7 +107,6 @@ export const uk = {
       fullName: 'Імʼя та прізвище',
       fullNameRequired: 'Вкажіть імʼя',
       passwordHint: '8–64 символи: великі й малі літери, цифра, спецсимвол',
-      generate: 'Згенерувати надійний пароль',
       repeat: 'Повторіть пароль',
       mismatch: 'Паролі не збігаються',
       submit: 'Створити акаунт',
