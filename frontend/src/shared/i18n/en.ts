@@ -246,7 +246,7 @@ export const en: Messages = {
     type: 'Type',
     date: 'Date',
     time: 'Time',
-    pastTime: 'This time has already passed',
+    pastTime: 'This time has already passed — choose a future date and time',
     noReminders: 'No reminders',
     emailSent: ' · email sent',
     pending: ' · waiting to be sent',

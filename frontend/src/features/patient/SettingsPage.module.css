@@ -12,8 +12,33 @@
   margin-bottom: 16px;
 }
 
+/* Two rows, so every field is wide enough for its value: what + type, then date + time + add. */
 .inlineReminder {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 0.8fr) auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    'what what type'
+    'date time add';
+}
+
+.what {
+  grid-area: what;
+}
+
+.type {
+  grid-area: type;
+}
+
+.date {
+  grid-area: date;
+}
+
+.time {
+  grid-area: time;
+}
+
+.add {
+  grid-area: add;
+  justify-self: start;
 }
 
 .list {
@@ -53,5 +78,9 @@
   .inline,
   .inlineReminder {
     grid-template-columns: 1fr;
+  }
+
+  .inlineReminder {
+    grid-template-areas: 'what' 'type' 'date' 'time' 'add';
   }
 }

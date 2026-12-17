@@ -152,32 +152,40 @@ function RemindersSection() {
       <p className={styles.lead}>{t.settings.remindersLead}</p>
       <form className={`${styles.inline} ${styles.inlineReminder}`} onSubmit={handleSubmit}>
         <TextField
+          className={styles.what}
           label={t.settings.what}
           placeholder={t.settings.whatPlaceholder}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
-        <SelectField label={t.settings.type} value={type} options={typeOptions} onChange={setType} />
-        <DateField label={t.settings.date} min={today} max={inTwoYears} value={dueDate} onChange={(date) => {
+        <SelectField className={styles.type} label={t.settings.type} value={type} options={typeOptions} onChange={setType} />
+        <DateField
+          className={styles.date}
+          label={t.settings.date}
+          min={today}
+          max={inTwoYears}
+          value={dueDate}
+          onChange={(date) => {
             setDueDate(date);
             setPastTime(false);
           }}
         />
         <SelectField
+          className={styles.time}
           label={t.settings.time}
-          align="end"
           value={dueTime}
           options={TIME_OPTIONS}
-          error={pastTime ? t.settings.pastTime : undefined}
           onChange={(time) => {
             setDueTime(time);
             setPastTime(false);
           }}
         />
-        <Button type="submit" loading={add.isPending} disabled={!title.trim() || !dueDate}>
+        <Button className={styles.add} type="submit" loading={add.isPending} disabled={!title.trim() || !dueDate}>
           {t.common.add}
         </Button>
       </form>
+      {/* Same look as a rejection from the server, so the user sees one kind of message. */}
+      {pastTime && <Alert details={[t.settings.pastTime]}>{t.errors[400]}</Alert>}
       {add.isError && (
         <Alert details={errorDetails(add.error)}>{errorMessage(add.error)}</Alert>
       )}
