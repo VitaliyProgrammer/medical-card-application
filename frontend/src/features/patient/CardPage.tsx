@@ -19,7 +19,7 @@ export function CardPage() {
   const profile = useProfile('me');
 
   return (
-    <Page title="Моя картка" meta={profile.data?.email} narrow>
+    <Page title="Моя картка" narrow>
       <div className={styles.tabs} role="tablist">
         {tabs.map(({ id, label }) => (
           <button

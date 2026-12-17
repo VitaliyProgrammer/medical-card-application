@@ -12,12 +12,12 @@
 
 .subtitle {
   margin: -12px 0 4px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
 .section {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-text-secondary);
   margin: 0 0 -6px;

@@ -51,13 +51,25 @@ export function ExportPdfButton({ patient, patientName, variant = 'primary' }: E
   return (
     <div className={styles.wrapper}>
       <div className={styles.buttons}>
-        <Button variant="secondary" onClick={handleOpen} loading={busy === 'open'} disabled={busy !== null}>
-          <Icon name="eye" size={14} />
-          Переглянути
+        <Button
+          variant="secondary"
+          onClick={handleOpen}
+          loading={busy === 'open'}
+          disabled={busy !== null}
+          title="Відкрити виписку в новій вкладці, щоб переглянути або надрукувати"
+        >
+          {busy !== 'open' && <Icon name="eye" size={14} />}
+          Переглянути PDF
         </Button>
-        <Button variant={variant} onClick={handleSave} loading={busy === 'save'} disabled={busy !== null}>
+        <Button
+          variant={variant}
+          onClick={handleSave}
+          loading={busy === 'save'}
+          disabled={busy !== null}
+          title="Зберегти виписку з медичної картки у файл"
+        >
           {busy !== 'save' && <Icon name="download" size={14} />}
-          Виписка PDF
+          Завантажити PDF
         </Button>
       </div>
       {error && (

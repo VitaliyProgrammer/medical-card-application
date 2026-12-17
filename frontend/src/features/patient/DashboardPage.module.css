@@ -7,7 +7,7 @@
 
 .subtitle {
   margin: 4px 0 0;
-  font-size: 13.5px;
+  font-size: 15.5px;
   color: var(--color-text-muted);
 }
 
@@ -29,12 +29,12 @@
 .reminderText {
   flex: 1;
   min-width: 200px;
-  font-size: 13.5px;
+  font-size: 15.5px;
 }
 
 .inlineError {
   width: 100%;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-brand);
 }
 
@@ -49,7 +49,7 @@
 }
 
 .statLabel {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
@@ -65,7 +65,7 @@
 }
 
 .statNote {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--color-text-muted);
   margin-top: 4px;
   overflow: hidden;
@@ -130,52 +130,60 @@
 }
 
 .visitTitle {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
 }
 
 .visitMeta {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--color-text-muted);
 }
 
 .visitVitals {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-text-faint);
 }
 
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.emergency {
+  border-top: 4px solid var(--color-brand);
 }
 
-.actions h2 {
-  margin-bottom: 2px;
+.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 12px 18px;
+  font-size: 15px;
 }
 
-.action {
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.bloodGroup {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--color-brand);
+}
+
+.badgeList {
   display: flex;
-  align-items: center;
-  height: 42px;
-  padding: 0 16px;
-  border-radius: 11px;
-  background: var(--color-surface-muted);
-  color: var(--color-text);
-  font-size: 13px;
-  font-weight: 600;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.phone {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 14px;
   text-decoration: none;
-}
-
-.action:hover {
-  filter: brightness(0.97);
-}
-
-.actionPrimary {
-  background: var(--gradient-brand);
-  color: #fff;
-  box-shadow: 0 12px 26px -14px rgba(218, 42, 42, 0.5);
 }
 
 @media (max-width: 1100px) {

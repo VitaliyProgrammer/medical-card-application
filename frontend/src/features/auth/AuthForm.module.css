@@ -13,7 +13,7 @@
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-text-muted);
   cursor: pointer;
@@ -36,7 +36,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: var(--color-text-muted);
 }
 
@@ -71,7 +71,7 @@
 .bottom {
   text-align: center;
   margin-top: 18px;
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: var(--color-text-muted);
 }
 
@@ -79,5 +79,5 @@
   display: flex;
   justify-content: flex-end;
   margin-top: -8px;
-  font-size: 12px;
+  font-size: 14px;
 }

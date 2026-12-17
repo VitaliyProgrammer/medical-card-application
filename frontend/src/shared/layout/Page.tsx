@@ -14,8 +14,11 @@ export function Page({ title, meta, actions, children, narrow = false }: PagePro
   return (
     <>
       <header className={styles.topbar}>
-        <h1 className={styles.title}>{title}</h1>
-        {meta && <span className={styles.meta}>{meta}</span>}
+        {/* Title and meta share one text baseline, whatever their font sizes. */}
+        <div className={styles.heading}>
+          <h1 className={styles.title}>{title}</h1>
+          {meta && <span className={styles.meta}>{meta}</span>}
+        </div>
         {actions && <div className={styles.actions}>{actions}</div>}
       </header>
       <div className={`${styles.content} ${narrow ? styles.narrow : ''}`}>{children}</div>

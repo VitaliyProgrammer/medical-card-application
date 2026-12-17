@@ -9,14 +9,21 @@
   padding: 10px 30px;
 }
 
+.heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .title {
   font-family: var(--font-serif);
   font-weight: 600;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .meta {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-text-faint);
 }
 

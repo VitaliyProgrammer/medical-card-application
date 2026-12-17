@@ -2,13 +2,15 @@ import { Link } from 'react-router';
 import { useCurrentUser } from '../../shared/auth/useAuth';
 import { Page } from '../../shared/layout/Page';
 import { errorMessage } from '../../shared/lib/errors';
+import { severityLabel, severityTone } from '../../shared/lib/labels';
 import { firstName, formatDate, formatShortDateTime, isFuture, isToday } from '../../shared/lib/format';
+import { Badge } from '../../shared/ui/Badge';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { Icon } from '../../shared/ui/Icon';
 import { EmptyState, ErrorState, Loader } from '../../shared/ui/States';
 import { ExportPdfButton } from '../medical-record/ExportPdfButton';
-import { useAllergies, useConditions, useDocuments, useVisits } from '../medical-record/api';
+import { useAllergies, useConditions, useDocuments, useProfile, useVisits } from '../medical-record/api';
 import { vitalsSummary } from '../medical-record/vitals';
 import { useDeleteReminder, useReminders } from './api';
 import styles from './DashboardPage.module.css';
@@ -114,20 +116,7 @@ export function DashboardPage() {
           )}
         </Card>
 
-        <Card title="Швидкі дії" className={styles.actions}>
-          <Link to="/patient/card" className={`${styles.action} ${styles.actionPrimary}`}>
-            Редагувати мою картку
-          </Link>
-          <Link to="/patient/documents" className={styles.action}>
-            Завантажити документ
-          </Link>
-          <Link to="/patient/visits" className={styles.action}>
-            Переглянути історію візитів
-          </Link>
-          <Link to="/patient/settings" className={styles.action}>
-            Надати доступ лікарю
-          </Link>
-        </Card>
+        <EmergencyCard />
       </div>
     </Page>
   );
@@ -147,6 +136,80 @@ function StatCard({ label, value, note, tone, small = false }: StatCardProps) {
       <div className={styles.statLabel}>{label}</div>
       <div className={`${styles.statValue} ${small ? styles.statValueSmall : ''}`}>{value ?? '…'}</div>
       <div className={`${styles.statNote} ${tone ? styles[tone] : ''}`}>{note}</div>
+    </Card>
+  );
+}
+
+/**
+ * What a paramedic or a new doctor needs in the first seconds: blood group, allergies,
+ * active chronic conditions and whom to call. Empty values link to the card editor.
+ */
+function EmergencyCard() {
+  const profile = useProfile('me');
+  const allergies = useAllergies('me');
+  const conditions = useConditions('me');
+
+  if (profile.isPending) {
+    return (
+      <Card title="Екстрена інформація">
+        <Loader />
+      </Card>
+    );
+  }
+  if (profile.isError) {
+    return (
+      <Card title="Екстрена інформація">
+        <ErrorState error={profile.error} onRetry={() => profile.refetch()} />
+      </Card>
+    );
+  }
+
+  const { bloodGroup, emergencyContactName, emergencyContactPhone } = profile.data;
+  const activeConditions = conditions.data?.filter((condition) => condition.status === 'ACTIVE') ?? [];
+  const missing = <Link to="/patient/card">не вказано — заповнити</Link>;
+
+  return (
+    <Card title="Екстрена інформація" className={styles.emergency}>
+      <dl className={styles.facts}>
+        <dt>Група крові</dt>
+        <dd className={styles.bloodGroup}>{bloodGroup ?? missing}</dd>
+
+        <dt>Алергії</dt>
+        <dd>
+          {allergies.data && allergies.data.length > 0 ? (
+            <span className={styles.badgeList}>
+              {allergies.data.map((allergy) => (
+                <Badge key={allergy.id} tone={severityTone[allergy.severity]}>
+                  {allergy.name} · {severityLabel[allergy.severity]}
+                </Badge>
+              ))}
+            </span>
+          ) : allergies.data ? (
+            'не зафіксовано'
+          ) : (
+            '…'
+          )}
+        </dd>
+
+        <dt>Хронічні стани</dt>
+        <dd>{activeConditions.map((condition) => condition.name).join(', ') || (conditions.data ? 'немає активних' : '…')}</dd>
+
+        <dt>Екстрений контакт</dt>
+        <dd>
+          {emergencyContactName || emergencyContactPhone ? (
+            <>
+              {emergencyContactName}
+              {emergencyContactPhone && (
+                <a className={styles.phone} href={`tel:${emergencyContactPhone.replace(/\s+/g, '')}`}>
+                  {emergencyContactPhone}
+                </a>
+              )}
+            </>
+          ) : (
+            missing
+          )}
+        </dd>
+      </dl>
     </Card>
   );
 }
