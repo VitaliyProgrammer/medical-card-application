@@ -84,16 +84,7 @@ export function RegisterPage() {
 
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         {error && (
-          <Alert>
-            {error}
-            {details.length > 0 && (
-              <ul>
-                {details.map((detail) => (
-                  <li key={detail}>{detail}</li>
-                ))}
-              </ul>
-            )}
-          </Alert>
+          <Alert details={details}>{error}</Alert>
         )}
         <TextField
           label="Імʼя та прізвище"

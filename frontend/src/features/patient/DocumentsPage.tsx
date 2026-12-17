@@ -122,10 +122,7 @@ export function DocumentsPage() {
       </div>
 
       {(localError || upload.isError) && (
-        <Alert>
-          {localError ?? errorMessage(upload.error)}
-          {errorDetails(upload.error).length > 0 && <ul>{errorDetails(upload.error).map((d) => <li key={d}>{d}</li>)}</ul>}
-        </Alert>
+        <Alert details={localError ? [] : errorDetails(upload.error)}>{localError ?? errorMessage(upload.error)}</Alert>
       )}
       {upload.isSuccess && <Alert tone="success">Документ «{upload.data.originalFileName}» завантажено</Alert>}
 

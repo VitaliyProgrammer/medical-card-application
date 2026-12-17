@@ -92,16 +92,7 @@ export function ProfileForm({ profile }: { profile: PatientProfile }) {
 
       {update.isError && (
         <div style={{ marginTop: 20 }}>
-          <Alert>
-            {errorMessage(update.error)}
-            {errorDetails(update.error).length > 0 && (
-              <ul>
-                {errorDetails(update.error).map((detail) => (
-                  <li key={detail}>{detail}</li>
-                ))}
-              </ul>
-            )}
-          </Alert>
+          <Alert details={errorDetails(update.error)}>{errorMessage(update.error)}</Alert>
         </div>
       )}
 

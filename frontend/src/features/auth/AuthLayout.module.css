@@ -87,6 +87,15 @@
   text-align: center;
 }
 
+.tagline {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-brand);
+  text-align: center;
+}
+
 .footnote {
   margin: 22px 0 0;
   display: flex;

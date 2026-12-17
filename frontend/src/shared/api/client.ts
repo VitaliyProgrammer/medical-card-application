@@ -57,6 +57,8 @@ async function doRefresh(): Promise<string | null> {
 
 function withAuth(init: RequestInit, token: string | null): RequestInit {
   const headers = new Headers(init.headers);
+  // Validation messages come back in this language (Spring picks ValidationMessages_uk).
+  headers.set('Accept-Language', 'uk');
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }

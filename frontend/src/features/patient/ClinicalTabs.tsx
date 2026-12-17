@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { AllergySeverity, ConditionStatus } from '../../shared/api/types';
-import { errorMessage } from '../../shared/lib/errors';
+import { errorDetails, errorMessage } from '../../shared/lib/errors';
 import { conditionStatusLabel, severityLabel } from '../../shared/lib/labels';
 import { Button } from '../../shared/ui/Button';
 import { DateField } from '../../shared/ui/DateField';
@@ -55,7 +55,7 @@ export function AllergiesTab() {
         </Button>
         {add.isError && (
           <div className={styles.formError}>
-            <Alert>{errorMessage(add.error)}</Alert>
+            <Alert details={errorDetails(add.error)}>{errorMessage(add.error)}</Alert>
           </div>
         )}
       </form>
@@ -114,7 +114,7 @@ export function ConditionsTab() {
         </Button>
         {add.isError && (
           <div className={styles.formError}>
-            <Alert>{errorMessage(add.error)}</Alert>
+            <Alert details={errorDetails(add.error)}>{errorMessage(add.error)}</Alert>
           </div>
         )}
       </form>

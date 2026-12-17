@@ -14,6 +14,7 @@ const paths = {
   eyeOff: <><path d="M6.3 3.7A6.6 6.6 0 0 1 8 3.5c4 0 6.5 4.5 6.5 4.5a11 11 0 0 1-1.8 2.3" /><path d="M4.2 4.9A11 11 0 0 0 1.5 8S4 12.5 8 12.5a6.4 6.4 0 0 0 3.3-.9" /><path d="M6.6 6.6a2 2 0 0 0 2.8 2.8" /><path d="M2 2l12 12" /></>,
   calendar: <><rect x="2" y="3" width="12" height="11" rx="2" /><path d="M2 6.5h12" /><path d="M5.5 1.5v3" /><path d="M10.5 1.5v3" /></>,
   check: <path d="M3 8.5l3.2 3L13 4.5" />,
+  alert: <><circle cx="8" cy="8" r="6.5" /><path d="M8 4.8v3.6" /><path d="M8 11.1v.1" /></>,
   chevronDown: <path d="M4 6l4 4 4-4" />,
 } as const;
 

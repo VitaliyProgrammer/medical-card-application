@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { errorMessage } from '../lib/errors';
 import { Button } from './Button';
+import { Icon } from './Icon';
 import styles from './States.module.css';
 
 export function Loader({ label = 'Завантаження…' }: { label?: string }) {
@@ -29,10 +30,29 @@ export function EmptyState({ children }: { children: ReactNode }) {
   return <div className={`${styles.state} ${styles.empty}`}>{children}</div>;
 }
 
-export function Alert({ tone = 'error', children }: { tone?: 'error' | 'success'; children: ReactNode }) {
+interface AlertProps {
+  tone?: 'error' | 'success';
+  children: ReactNode;
+  /** Extra lines under the headline, e.g. what exactly the server rejected. */
+  details?: string[];
+}
+
+export function Alert({ tone = 'error', children, details = [] }: AlertProps) {
   return (
     <div className={`${styles.alert} ${styles[tone]}`} role={tone === 'error' ? 'alert' : 'status'}>
-      {children}
+      <span className={styles.alertIcon} aria-hidden="true">
+        <Icon name={tone === 'error' ? 'alert' : 'check'} size={16} />
+      </span>
+      <div className={styles.alertBody}>
+        <p className={styles.alertTitle}>{children}</p>
+        {details.length > 0 && (
+          <ul className={styles.alertDetails}>
+            {details.map((detail) => (
+              <li key={detail}>{detail}</li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

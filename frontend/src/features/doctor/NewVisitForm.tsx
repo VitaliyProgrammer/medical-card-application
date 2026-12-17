@@ -93,15 +93,8 @@ export function NewVisitForm({ patientId }: { patientId: number }) {
       />
 
       {create.isError && (
-        <Alert>
+        <Alert details={errorDetails(create.error)}>
           {errorMessage(create.error, { 403: 'Пацієнт не надав вам доступ до картки' })}
-          {errorDetails(create.error).length > 0 && (
-            <ul>
-              {errorDetails(create.error).map((detail) => (
-                <li key={detail}>{detail}</li>
-              ))}
-            </ul>
-          )}
         </Alert>
       )}
       {saved && <Alert tone="success">Візит збережено і додано до історії</Alert>}

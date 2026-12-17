@@ -43,7 +43,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Вхід до кабінету" subtitle="персональна медична картка · Taborovets Medical Card">
+    <AuthLayout title="Вхід до кабінету" subtitle="Персональна медична картка" tagline="Taborovets Medical Card">
       <div className={styles.tabs} role="tablist" aria-label="Хто входить">
         {(['PATIENT', 'DOCTOR'] as const).map((value) => (
           <button

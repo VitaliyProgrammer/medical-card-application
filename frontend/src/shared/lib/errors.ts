@@ -18,7 +18,11 @@ export function errorMessage(error: unknown, overrides: Partial<Record<number, s
   return 'Немає зʼєднання з сервером';
 }
 
-/** Validation details from the backend ("heartRate: Heart rate must be at most 250"). */
+/**
+ * Validation details from the backend: "dueAt: Цей час уже минув…". The field name is for developers,
+ * the sentence itself is already in Ukrainian (we send Accept-Language: uk), so only the sentence is shown.
+ */
 export function errorDetails(error: unknown): string[] {
-  return error instanceof ApiError && error.status === 400 ? error.details : [];
+  if (!(error instanceof ApiError) || error.status !== 400) return [];
+  return error.details.map((detail) => detail.replace(/^[\w.[\]]+: /, ''));
 }

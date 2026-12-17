@@ -71,7 +71,7 @@ function DoctorsSection() {
         </Button>
       </form>
       {grant.isError && (
-        <Alert>
+        <Alert details={errorDetails(grant.error)}>
           {errorMessage(grant.error, {
             404: 'Лікаря з такою поштою не знайдено',
             409: 'Цей лікар уже має доступ до вашої картки',
@@ -120,12 +120,18 @@ function RemindersSection() {
   const [type, setType] = useState<ReminderType>('MEDICATION');
   const [dueDate, setDueDate] = useState('');
   const [dueTime, setDueTime] = useState('09:00');
+  const [pastTime, setPastTime] = useState(false);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const inTwoYears = new Date(today.getFullYear() + 2, 11, 31);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    // Same rule as the backend (@FutureOrPresent), checked here so the hint appears right under the field.
+    if (new Date(`${dueDate}T${dueTime}`) < new Date()) {
+      setPastTime(true);
+      return;
+    }
     // "2026-09-14" + "20:00" -> "2026-09-14T20:00:00": exactly the LocalDateTime the backend expects.
     add.mutate(
       { title: title.trim(), type, dueAt: `${dueDate}T${dueTime}:00` },
@@ -151,17 +157,28 @@ function RemindersSection() {
           onChange={(event) => setTitle(event.target.value)}
         />
         <SelectField label="Тип" value={type} options={TYPE_OPTIONS} onChange={setType} />
-        <DateField label="Дата" min={today} max={inTwoYears} value={dueDate} onChange={setDueDate} />
-        <SelectField label="Час" align="end" value={dueTime} options={TIME_OPTIONS} onChange={setDueTime} />
+        <DateField label="Дата" min={today} max={inTwoYears} value={dueDate} onChange={(date) => {
+            setDueDate(date);
+            setPastTime(false);
+          }}
+        />
+        <SelectField
+          label="Час"
+          align="end"
+          value={dueTime}
+          options={TIME_OPTIONS}
+          error={pastTime ? 'Цей час уже минув' : undefined}
+          onChange={(time) => {
+            setDueTime(time);
+            setPastTime(false);
+          }}
+        />
         <Button type="submit" loading={add.isPending} disabled={!title.trim() || !dueDate}>
           Додати
         </Button>
       </form>
       {add.isError && (
-        <Alert>
-          {errorMessage(add.error)}
-          {errorDetails(add.error).length > 0 && <ul>{errorDetails(add.error).map((d) => <li key={d}>{d}</li>)}</ul>}
-        </Alert>
+        <Alert details={errorDetails(add.error)}>{errorMessage(add.error)}</Alert>
       )}
 
       {reminders.isPending ? (
