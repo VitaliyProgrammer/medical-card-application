@@ -4,7 +4,8 @@ import { homeByRole } from '../../shared/auth/homeByRole';
 import { useAuth } from '../../shared/auth/useAuth';
 import { errorMessage } from '../../shared/lib/errors';
 import { Button } from '../../shared/ui/Button';
-import { TextField } from '../../shared/ui/Field';
+import { offerToSaveCredentials } from '../../shared/lib/credentials';
+import { PasswordField, TextField } from '../../shared/ui/Field';
 import { Alert } from '../../shared/ui/States';
 import { AuthLayout } from './AuthLayout';
 import styles from './AuthForm.module.css';
@@ -19,6 +20,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -28,6 +30,7 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       const user = await login(email.trim(), password, remember);
+      offerToSaveCredentials(email.trim(), password, user.fullName);
       // The tab is only a hint: the backend decides the role, so we route by the real one.
       const from = (location.state as { from?: string } | null)?.from;
       const home = homeByRole[user.role];
@@ -61,15 +64,18 @@ export function LoginPage() {
         <TextField
           label="Електронна пошта"
           type="email"
-          autoComplete="email"
+          name="email"
+          autoComplete="username"
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <TextField
+        <PasswordField
           label="Пароль"
-          type="password"
+          name="password"
           autoComplete="current-password"
+          revealed={showPassword}
+          onToggleReveal={() => setShowPassword((shown) => !shown)}
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}

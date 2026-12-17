@@ -64,3 +64,33 @@ select.input {
   background-size: 16px 16px;
   cursor: pointer;
 }
+
+.passwordWrap {
+  position: relative;
+}
+
+.passwordInput {
+  padding-right: 48px;
+}
+
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.reveal:hover,
+.reveal:focus-visible {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}

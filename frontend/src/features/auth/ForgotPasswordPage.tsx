@@ -44,7 +44,8 @@ export function ForgotPasswordPage() {
           <TextField
             label="Електронна пошта"
             type="email"
-            autoComplete="email"
+            name="email"
+            autoComplete="username"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}

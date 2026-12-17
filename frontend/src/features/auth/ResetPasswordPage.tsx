@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { errorMessage } from '../../shared/lib/errors';
 import { Button } from '../../shared/ui/Button';
-import { TextField } from '../../shared/ui/Field';
+import { PasswordField, TextField } from '../../shared/ui/Field';
 import { Alert } from '../../shared/ui/States';
 import { authApi } from './api';
 import { AuthLayout } from './AuthLayout';
@@ -14,6 +14,7 @@ export function ResetPasswordPage() {
   const [token, setToken] = useState(params.get('token') ?? '');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [showPasswords, setShowPasswords] = useState(false);
   const [touched, setTouched] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,18 +52,22 @@ export function ResetPasswordPage() {
             error={touched && !token.trim() ? 'Вставте код із листа' : undefined}
             onChange={(event) => setToken(event.target.value)}
           />
-          <TextField
+          <PasswordField
             label="Новий пароль"
-            type="password"
+            name="new-password"
             autoComplete="new-password"
+            revealed={showPasswords}
+            onToggleReveal={() => setShowPasswords((shown) => !shown)}
             value={password}
             error={touched ? (passwordProblem(password) ?? undefined) : undefined}
             onChange={(event) => setPassword(event.target.value)}
           />
-          <TextField
+          <PasswordField
             label="Повторіть пароль"
-            type="password"
+            name="confirm-password"
             autoComplete="new-password"
+            revealed={showPasswords}
+            onToggleReveal={() => setShowPasswords((shown) => !shown)}
             value={confirm}
             error={touched && confirm !== password ? 'Паролі не збігаються' : undefined}
             onChange={(event) => setConfirm(event.target.value)}

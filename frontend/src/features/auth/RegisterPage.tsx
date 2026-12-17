@@ -4,7 +4,8 @@ import { useAuth } from '../../shared/auth/useAuth';
 import { homeByRole } from '../../shared/auth/homeByRole';
 import { errorDetails, errorMessage } from '../../shared/lib/errors';
 import { Button } from '../../shared/ui/Button';
-import { TextField } from '../../shared/ui/Field';
+import { offerToSaveCredentials } from '../../shared/lib/credentials';
+import { PasswordField, TextField } from '../../shared/ui/Field';
 import { Alert } from '../../shared/ui/States';
 import { authApi } from './api';
 import { AuthLayout } from './AuthLayout';
@@ -22,6 +23,7 @@ export function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
+  const [showPasswords, setShowPasswords] = useState(false);
   const [touched, setTouched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [details, setDetails] = useState<string[]>([]);
@@ -35,6 +37,8 @@ export function RegisterPage() {
       const { password: suggestion } = await authApi.passwordSuggestion();
       setPassword(suggestion);
       setRepeatPassword(suggestion);
+      // Show what was generated: the user should see it before the browser saves it.
+      setShowPasswords(true);
     } catch (caught) {
       setError(errorMessage(caught));
     }
@@ -51,6 +55,7 @@ export function RegisterPage() {
     try {
       await authApi.register({ email: email.trim(), password, repeatPassword, fullName: fullName.trim(), role });
       const user = await login(email.trim(), password, true);
+      offerToSaveCredentials(email.trim(), password, fullName.trim());
       navigate(homeByRole[user.role], { replace: true });
     } catch (caught) {
       setError(errorMessage(caught, { 409: 'Не вдалося зареєструватись з цією поштою' }));
@@ -92,6 +97,7 @@ export function RegisterPage() {
         )}
         <TextField
           label="Імʼя та прізвище"
+          name="name"
           autoComplete="name"
           required
           value={fullName}
@@ -101,15 +107,18 @@ export function RegisterPage() {
         <TextField
           label="Електронна пошта"
           type="email"
-          autoComplete="email"
+          name="email"
+          autoComplete="username"
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <TextField
+        <PasswordField
           label="Пароль"
-          type="text"
+          name="new-password"
           autoComplete="new-password"
+          revealed={showPasswords}
+          onToggleReveal={() => setShowPasswords((shown) => !shown)}
           value={password}
           error={passwordError ?? undefined}
           hint="8–64 символи: великі й малі літери, цифра, спецсимвол"
@@ -120,10 +129,12 @@ export function RegisterPage() {
             Згенерувати надійний пароль
           </button>
         </div>
-        <TextField
+        <PasswordField
           label="Повторіть пароль"
-          type="text"
+          name="confirm-password"
           autoComplete="new-password"
+          revealed={showPasswords}
+          onToggleReveal={() => setShowPasswords((shown) => !shown)}
           value={repeatPassword}
           error={repeatError ?? undefined}
           onChange={(event) => setRepeatPassword(event.target.value)}
