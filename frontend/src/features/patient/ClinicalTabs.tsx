@@ -3,7 +3,9 @@ import type { AllergySeverity, ConditionStatus } from '../../shared/api/types';
 import { errorMessage } from '../../shared/lib/errors';
 import { conditionStatusLabel, severityLabel } from '../../shared/lib/labels';
 import { Button } from '../../shared/ui/Button';
-import { SelectField, TextField } from '../../shared/ui/Field';
+import { DateField } from '../../shared/ui/DateField';
+import { TextField } from '../../shared/ui/Field';
+import { SelectField } from '../../shared/ui/SelectField';
 import { Icon } from '../../shared/ui/Icon';
 import { Alert, ErrorState, Loader } from '../../shared/ui/States';
 import { AllergyList, ConditionList } from '../medical-record/ClinicalLists';
@@ -11,7 +13,14 @@ import { useAllergies, useConditions } from '../medical-record/api';
 import { useAddAllergy, useAddCondition, useDeleteAllergy, useDeleteCondition } from './api';
 import styles from './Form.module.css';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const SEVERITY_OPTIONS = (Object.keys(severityLabel) as AllergySeverity[]).map((value) => ({
+  value,
+  label: severityLabel[value],
+}));
+const STATUS_OPTIONS = (Object.keys(conditionStatusLabel) as ConditionStatus[]).map((value) => ({
+  value,
+  label: conditionStatusLabel[value],
+}));
 
 export function AllergiesTab() {
   const allergies = useAllergies('me');
@@ -39,24 +48,8 @@ export function AllergiesTab() {
     <>
       <form className={styles.inlineForm} onSubmit={handleSubmit}>
         <TextField label="Алерген" placeholder="напр. Пеніцилін" value={name} onChange={(e) => setName(e.target.value)} />
-        <SelectField
-          label="Тяжкість"
-          value={severity}
-          onChange={(e) => setSeverity(e.target.value as AllergySeverity)}
-        >
-          {(Object.keys(severityLabel) as AllergySeverity[]).map((value) => (
-            <option key={value} value={value}>
-              {severityLabel[value]}
-            </option>
-          ))}
-        </SelectField>
-        <TextField
-          label="Діагностовано"
-          type="date"
-          max={today()}
-          value={diagnosedAt}
-          onChange={(e) => setDiagnosedAt(e.target.value)}
-        />
+        <SelectField label="Тяжкість" value={severity} options={SEVERITY_OPTIONS} onChange={setSeverity} />
+        <DateField label="Діагностовано" max={new Date()} align="end" value={diagnosedAt} onChange={setDiagnosedAt} />
         <Button type="submit" loading={add.isPending} disabled={!name.trim()}>
           <Icon name="plus" size={14} /> Додати
         </Button>
@@ -114,20 +107,8 @@ export function ConditionsTab() {
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <SelectField label="Статус" value={status} onChange={(e) => setStatus(e.target.value as ConditionStatus)}>
-          {(Object.keys(conditionStatusLabel) as ConditionStatus[]).map((value) => (
-            <option key={value} value={value}>
-              {conditionStatusLabel[value]}
-            </option>
-          ))}
-        </SelectField>
-        <TextField
-          label="Діагностовано"
-          type="date"
-          max={today()}
-          value={diagnosedAt}
-          onChange={(e) => setDiagnosedAt(e.target.value)}
-        />
+        <SelectField label="Статус" value={status} options={STATUS_OPTIONS} onChange={setStatus} />
+        <DateField label="Діагностовано" max={new Date()} align="end" value={diagnosedAt} onChange={setDiagnosedAt} />
         <Button type="submit" loading={add.isPending} disabled={!name.trim()}>
           <Icon name="plus" size={14} /> Додати
         </Button>

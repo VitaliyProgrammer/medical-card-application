@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 import styles from './Field.module.css';
 import { Icon } from './Icon';
 
@@ -89,25 +89,6 @@ export function PasswordField({ label, error, hint, className, revealed, onToggl
             <Icon name={revealed ? 'eyeOff' : 'eye'} size={18} />
           </button>
         </div>
-      )}
-    </FieldShell>
-  );
-}
-
-export function SelectField({
-  label,
-  error,
-  hint,
-  className,
-  children,
-  ...select
-}: CommonProps & SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <FieldShell label={label} error={error} hint={hint} className={className}>
-      {(id, describedBy) => (
-        <select id={id} className={styles.input} aria-invalid={Boolean(error)} aria-describedby={describedBy} {...select}>
-          {children}
-        </select>
       )}
     </FieldShell>
   );

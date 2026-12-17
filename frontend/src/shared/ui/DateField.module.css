@@ -1,0 +1,129 @@
+.panel {
+  padding: 16px 16px 12px;
+}
+
+/* DayPicker exposes CSS variables and plain class names; we theme it with our tokens. */
+.calendar {
+  --rdp-accent-color: var(--color-brand);
+  --rdp-accent-background-color: var(--color-brand-soft);
+  --rdp-day-height: 40px;
+  --rdp-day-width: 40px;
+  --rdp-day_button-height: 38px;
+  --rdp-day_button-width: 38px;
+  --rdp-day_button-border-radius: 10px;
+  --rdp-selected-border: 0;
+  --rdp-nav-height: 40px;
+  --rdp-nav_button-height: 34px;
+  --rdp-nav_button-width: 34px;
+  --rdp-weekday-opacity: 1;
+  --rdp-dropdown-gap: 6px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+/* Month and year read as two soft pills with a chevron, not as raw native selects. */
+.calendar :global(.rdp-caption_label) {
+  gap: 4px;
+  height: 34px;
+  padding: 0 10px 0 12px;
+  border-radius: 10px;
+  background: var(--color-surface-muted);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.calendar :global(.rdp-dropdown_root:hover .rdp-caption_label) {
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+
+.calendar :global(.rdp-caption_label .rdp-chevron) {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  opacity: 0.6;
+}
+
+.calendar :global(.rdp-dropdown) {
+  cursor: pointer;
+}
+
+.calendar :global(.rdp-button_previous),
+.calendar :global(.rdp-button_next) {
+  border-radius: 10px;
+}
+
+.calendar :global(.rdp-button_previous:hover),
+.calendar :global(.rdp-button_next:hover) {
+  background: var(--color-surface-muted);
+}
+
+.calendar :global(.rdp-nav .rdp-chevron) {
+  width: 16px;
+  height: 16px;
+  fill: var(--color-text-muted);
+}
+
+.calendar :global(.rdp-weekday) {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-faint);
+}
+
+.calendar :global(.rdp-day_button) {
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.calendar :global(.rdp-day:not(.rdp-disabled):not(.rdp-selected) .rdp-day_button:hover) {
+  background: var(--color-surface-muted);
+}
+
+.calendar :global(.rdp-today:not(.rdp-selected) .rdp-day_button) {
+  color: var(--color-brand);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px var(--color-brand-soft-border);
+}
+
+.calendar :global(.rdp-selected) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.calendar :global(.rdp-selected .rdp-day_button) {
+  background: var(--gradient-brand);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: var(--shadow-brand);
+}
+
+.calendar :global(.rdp-outside) {
+  color: var(--color-text-faint);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.clear {
+  border: 0;
+  background: transparent;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--color-brand);
+}
+

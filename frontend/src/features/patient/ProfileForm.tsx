@@ -3,7 +3,9 @@ import type { PatientProfile, PatientProfileRequest } from '../../shared/api/typ
 import { errorDetails, errorMessage } from '../../shared/lib/errors';
 import { formatAge } from '../../shared/lib/format';
 import { Button } from '../../shared/ui/Button';
-import { SelectField, TextField } from '../../shared/ui/Field';
+import { DateField } from '../../shared/ui/DateField';
+import { TextField } from '../../shared/ui/Field';
+import { SelectField } from '../../shared/ui/SelectField';
 import { Alert } from '../../shared/ui/States';
 import { useUpdateProfile } from './api';
 import styles from './Form.module.css';
@@ -38,12 +40,13 @@ export function ProfileForm({ profile }: { profile: PatientProfile }) {
   const [form, setForm] = useState<FormState>(() => toFormState(profile));
   const [saved, setSaved] = useState(false);
   const update = useUpdateProfile();
-  const today = new Date().toISOString().slice(0, 10);
 
-  const change = (field: keyof FormState) => (event: { target: { value: string } }) => {
+  function setField(field: keyof FormState, value: string) {
     setSaved(false);
-    setForm((current) => ({ ...current, [field]: event.target.value }));
-  };
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  const change = (field: keyof FormState) => (event: { target: { value: string } }) => setField(field, event.target.value);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -59,22 +62,19 @@ export function ProfileForm({ profile }: { profile: PatientProfile }) {
       <h2 className={styles.section}>Особисті дані</h2>
       <div className={styles.grid}>
         <TextField label="Імʼя та прізвище" value={profile.fullName} readOnly className={styles.wide} />
-        <TextField
+        <DateField
           label="Дата народження"
-          type="date"
-          max={today}
+          max={new Date()}
           value={form.dateOfBirth}
-          onChange={change('dateOfBirth')}
+          onChange={(dateOfBirth) => setField('dateOfBirth', dateOfBirth)}
         />
         <TextField label="Вік (обчислюється)" value={formatAge(profile.age)} readOnly />
-        <SelectField label="Група крові" value={form.bloodGroup} onChange={change('bloodGroup')}>
-          <option value="">не вказано</option>
-          {bloodGroups.map((group) => (
-            <option key={group} value={group}>
-              {group}
-            </option>
-          ))}
-        </SelectField>
+        <SelectField
+          label="Група крові"
+          value={form.bloodGroup}
+          options={[{ value: '', label: 'не вказано' }, ...bloodGroups.map((group) => ({ value: group, label: group }))]}
+          onChange={(bloodGroup) => setField('bloodGroup', bloodGroup)}
+        />
         <TextField label="Адреса" autoComplete="street-address" value={form.address} onChange={change('address')} />
       </div>
 

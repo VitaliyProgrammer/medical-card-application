@@ -5,7 +5,7 @@ import { errorDetails, errorMessage } from '../../shared/lib/errors';
 import { formatFileSize, pluralize } from '../../shared/lib/format';
 import { documentTypeLabel } from '../../shared/lib/labels';
 import { Button } from '../../shared/ui/Button';
-import { SelectField } from '../../shared/ui/Field';
+import { SelectField } from '../../shared/ui/SelectField';
 import { Icon } from '../../shared/ui/Icon';
 import { Alert, ErrorState, Loader } from '../../shared/ui/States';
 import { DocumentGrid } from '../medical-record/DocumentGrid';
@@ -17,6 +17,7 @@ import styles from './DocumentsPage.module.css';
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
 const DOCUMENT_TYPES = Object.keys(documentTypeLabel) as DocumentType[];
+const TYPE_OPTIONS = DOCUMENT_TYPES.map((value) => ({ value, label: documentTypeLabel[value] }));
 
 export function DocumentsPage() {
   // Load everything once and filter on the client: the chips need counts for every type anyway.
@@ -104,14 +105,9 @@ export function DocumentsPage() {
           label="Тип документа"
           className={styles.typeSelect}
           value={uploadType}
-          onChange={(event) => setUploadType(event.target.value as DocumentType)}
-        >
-          {DOCUMENT_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {documentTypeLabel[type]}
-            </option>
-          ))}
-        </SelectField>
+          options={TYPE_OPTIONS}
+          onChange={setUploadType}
+        />
         <input
           ref={fileInput}
           type="file"

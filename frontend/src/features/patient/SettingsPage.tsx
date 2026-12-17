@@ -8,7 +8,9 @@ import { Avatar } from '../../shared/ui/Avatar';
 import { Badge } from '../../shared/ui/Badge';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
-import { SelectField, TextField } from '../../shared/ui/Field';
+import { DateField } from '../../shared/ui/DateField';
+import { TextField } from '../../shared/ui/Field';
+import { SelectField } from '../../shared/ui/SelectField';
 import { Alert, EmptyState, ErrorState, Loader } from '../../shared/ui/States';
 import {
   useAddReminder,
@@ -19,6 +21,17 @@ import {
   useRevokeDoctorAccess,
 } from './api';
 import styles from './SettingsPage.module.css';
+
+const TYPE_OPTIONS = (Object.keys(reminderTypeLabel) as ReminderType[]).map((value) => ({
+  value,
+  label: reminderTypeLabel[value],
+}));
+
+// Every 15 minutes: "00:00", "00:15", … "23:45".
+const TIME_OPTIONS = Array.from({ length: 96 }, (_, index) => {
+  const time = `${String(Math.floor(index / 4)).padStart(2, '0')}:${String((index % 4) * 15).padStart(2, '0')}`;
+  return { value: time, label: time };
+});
 
 export function SettingsPage() {
   return (
@@ -105,17 +118,21 @@ function RemindersSection() {
   const remove = useDeleteReminder();
   const [title, setTitle] = useState('');
   const [type, setType] = useState<ReminderType>('MEDICATION');
-  const [dueAt, setDueAt] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [dueTime, setDueTime] = useState('09:00');
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const inTwoYears = new Date(today.getFullYear() + 2, 11, 31);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    // <input type="datetime-local"> gives "2026-09-14T20:00": exactly the LocalDateTime the backend expects.
+    // "2026-09-14" + "20:00" -> "2026-09-14T20:00:00": exactly the LocalDateTime the backend expects.
     add.mutate(
-      { title: title.trim(), type, dueAt: `${dueAt}:00` },
+      { title: title.trim(), type, dueAt: `${dueDate}T${dueTime}:00` },
       {
         onSuccess: () => {
           setTitle('');
-          setDueAt('');
+          setDueDate('');
         },
       },
     );
@@ -133,20 +150,10 @@ function RemindersSection() {
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
-        <SelectField label="Тип" value={type} onChange={(event) => setType(event.target.value as ReminderType)}>
-          {(Object.keys(reminderTypeLabel) as ReminderType[]).map((value) => (
-            <option key={value} value={value}>
-              {reminderTypeLabel[value]}
-            </option>
-          ))}
-        </SelectField>
-        <TextField
-          label="Коли"
-          type="datetime-local"
-          value={dueAt}
-          onChange={(event) => setDueAt(event.target.value)}
-        />
-        <Button type="submit" loading={add.isPending} disabled={!title.trim() || !dueAt}>
+        <SelectField label="Тип" value={type} options={TYPE_OPTIONS} onChange={setType} />
+        <DateField label="Дата" min={today} max={inTwoYears} value={dueDate} onChange={setDueDate} />
+        <SelectField label="Час" align="end" value={dueTime} options={TIME_OPTIONS} onChange={setDueTime} />
+        <Button type="submit" loading={add.isPending} disabled={!title.trim() || !dueDate}>
           Додати
         </Button>
       </form>

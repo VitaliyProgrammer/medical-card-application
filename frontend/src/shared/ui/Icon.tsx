@@ -12,6 +12,9 @@ const paths = {
   link: <><path d="M6.5 9.5l3-3" /><path d="M7 4.5l1.3-1.3a2.5 2.5 0 0 1 3.5 3.5L10.5 8" /><path d="M9 11.5l-1.3 1.3a2.5 2.5 0 0 1-3.5-3.5L5.5 8" /></>,
   eye: <><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" /><circle cx="8" cy="8" r="2" /></>,
   eyeOff: <><path d="M6.3 3.7A6.6 6.6 0 0 1 8 3.5c4 0 6.5 4.5 6.5 4.5a11 11 0 0 1-1.8 2.3" /><path d="M4.2 4.9A11 11 0 0 0 1.5 8S4 12.5 8 12.5a6.4 6.4 0 0 0 3.3-.9" /><path d="M6.6 6.6a2 2 0 0 0 2.8 2.8" /><path d="M2 2l12 12" /></>,
+  calendar: <><rect x="2" y="3" width="12" height="11" rx="2" /><path d="M2 6.5h12" /><path d="M5.5 1.5v3" /><path d="M10.5 1.5v3" /></>,
+  check: <path d="M3 8.5l3.2 3L13 4.5" />,
+  chevronDown: <path d="M4 6l4 4 4-4" />,
 } as const;
 
 export type IconName = keyof typeof paths;
