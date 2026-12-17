@@ -110,6 +110,31 @@ class VisitControllerTest extends IntegrationTestBase {
     }
 
     @Test
+    @DisplayName("POST /api/patients/{id}/visits: messages follow Accept-Language")
+    void createVisit_localizedMessages() throws Exception {
+        String invalidVisit = """
+                {"heartRate": 999, "diagnosis": "Check-up"}
+                """;
+
+        mockMvc.perform(post("/api/patients/{id}/visits", patientProfile.getId())
+                        .header("Authorization", bearerToken(assignedDoctor))
+                        .header("Accept-Language", "uk")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidVisit))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error[0]")
+                        .value("heartRate: Пульс не може бути більшим за 250 уд/хв"));
+
+        mockMvc.perform(post("/api/patients/{id}/visits", patientProfile.getId())
+                        .header("Authorization", bearerToken(assignedDoctor))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidVisit))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error[0]")
+                        .value("heartRate: Heart rate must be at most 250"));
+    }
+
+    @Test
     @DisplayName("POST /api/patients/{id}/visits: an unassigned doctor is forbidden")
     void createVisit_unassignedDoctor() throws Exception {
         mockMvc.perform(post("/api/patients/{id}/visits", patientProfile.getId())

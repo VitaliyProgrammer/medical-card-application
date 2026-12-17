@@ -4,8 +4,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 public record ForgotPasswordRequestDto(
-        @Email
-        @NotBlank
+        @Email(message = "{email.invalid}")
+        @NotBlank(message = "{email.required}")
         String email
 ) {
 }

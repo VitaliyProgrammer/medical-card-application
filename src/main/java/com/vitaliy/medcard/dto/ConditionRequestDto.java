@@ -7,11 +7,11 @@ import jakarta.validation.constraints.PastOrPresent;
 import java.time.LocalDate;
 
 public record ConditionRequestDto(
-        @NotBlank
+        @NotBlank(message = "{condition.name.required}")
         String name,
-        @NotNull(message = "Status must be ACTIVE or RESOLVED")
+        @NotNull(message = "{condition.status.required}")
         ConditionStatus status,
-        @PastOrPresent(message = "Diagnosed date can't be in the future")
+        @PastOrPresent(message = "{diagnosedAt.future}")
         LocalDate diagnosedAt
 ) {
 }

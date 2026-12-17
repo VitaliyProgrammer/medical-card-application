@@ -13,24 +13,23 @@ import lombok.Data;
 @PasswordMatch
 public class UserRegistrationRequestDto {
 
-    @Email
-    @NotBlank
+    @Email(message = "{email.invalid}")
+    @NotBlank(message = "{email.required}")
     private String email;
 
-    @NotBlank
-    @Size(min = 8, max = 64, message = "Password must be between 8 and 64 characters long")
+    @NotBlank(message = "{password.required}")
+    @Size(min = 8, max = 64, message = "{password.size}")
     @Pattern(
             regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^a-zA-Z0-9\\s]).+$",
-            message = "Password must contain at least one uppercase letter, "
-                    + "one lowercase letter, one digit, and one special character")
+            message = "{password.pattern}")
     private String password;
 
-    @NotBlank
+    @NotBlank(message = "{password.repeat.required}")
     private String repeatPassword;
 
-    @NotBlank
+    @NotBlank(message = "{fullName.required}")
     private String fullName;
 
-    @NotNull(message = "Role must be either PATIENT or DOCTOR")
+    @NotNull(message = "{role.required}")
     private UserRole role;
 }
