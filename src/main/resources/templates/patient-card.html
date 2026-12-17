@@ -23,9 +23,10 @@
         .logo img { width: 104px; height: 104px; }
         .doc-title { font-size: 10pt; letter-spacing: 1.2px; text-transform: uppercase; color: #da2a2a; font-weight: 700; }
         h1 { font-family: 'Lora'; font-weight: 600; font-size: 25pt; line-height: 1.15; margin: 6px 0 12px 0; }
-        .facts { width: 72%; border-collapse: collapse; }
+        .facts { width: 80%; border-collapse: collapse; }
         .facts td { padding: 3px 12px 3px 0; font-size: 11.5pt; vertical-align: top; }
-        .facts td.label { color: #8a7f79; width: 36%; }
+        .facts td.label { color: #8a7f79; width: 33%; white-space: nowrap; }
+        .nowrap { white-space: nowrap; }
         h2 { font-family: 'Lora'; font-weight: 600; font-size: 16pt; margin: 24px 0 8px 0; padding-bottom: 5px; border-bottom: 1.5px solid #f0e8e2; }
         h2 .count { font-family: 'Inter'; color: #a79a91; font-weight: 400; font-size: 11.5pt; }
         table.clinical { width: 100%; border-collapse: collapse; }
@@ -58,29 +59,29 @@
         <h1 th:text="${patientFullName}">Ім'я пацієнта</h1>
         <table class="facts">
             <tr>
-                <td class="label">Дата народження</td>
+                <td class="label">Дата народження:</td>
                 <td>
                     <span th:text="${dateOfBirth != null ? #temporals.format(dateOfBirth, 'dd.MM.yyyy') : '—'}">—</span>
                     <span th:if="${age != null}" th:text="'(' + ${age} + ' р.)'">(—)</span>
                 </td>
             </tr>
             <tr>
-                <td class="label">Група крові</td>
+                <td class="label">Група крові:</td>
                 <td th:text="${bloodGroup != null and !bloodGroup.isEmpty() ? bloodGroup : '—'}">—</td>
             </tr>
             <tr>
-                <td class="label">Адреса</td>
+                <td class="label">Адреса:</td>
                 <td th:text="${address != null and !address.isEmpty() ? address : '—'}">—</td>
             </tr>
             <tr>
-                <td class="label">Екстрений контакт</td>
+                <td class="label">Екстрений контакт:</td>
                 <td>
                     <span th:text="${emergencyContactName != null and !emergencyContactName.isEmpty() ? emergencyContactName : '—'}">—</span>
-                    <span th:if="${emergencyContactPhone != null}" th:text="${emergencyContactPhone}"></span>
+                    <span class="nowrap" th:if="${emergencyContactPhone != null}" th:text="${emergencyContactPhone}"></span>
                 </td>
             </tr>
             <tr>
-                <td class="label">ID пацієнта</td>
+                <td class="label">ID пацієнта:</td>
                 <td th:text="${patientId}">—</td>
             </tr>
         </table>
