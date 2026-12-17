@@ -8,51 +8,51 @@
             size: A4;
             margin: 16mm 15mm 18mm 15mm;
             @bottom-left {
-                content: "Pulse · виписка з медичної картки";
-                font-family: 'DejaVu Sans'; font-size: 8pt; color: #a79a91;
+                content: "Taborovets Medical Card · виписка з медичної картки";
+                font-family: 'Inter'; font-size: 9pt; color: #a79a91;
             }
             @bottom-right {
                 content: "Сторінка " counter(page) " з " counter(pages);
-                font-family: 'DejaVu Sans'; font-size: 8pt; color: #a79a91;
+                font-family: 'Inter'; font-size: 9pt; color: #a79a91;
             }
         }
-        body { font-family: 'DejaVu Sans'; font-size: 10pt; color: #211b19; line-height: 1.4; }
-        .accent { height: 4px; background-color: #da2a2a; margin-bottom: 14px; }
+        body { font-family: 'Inter'; font-size: 11.5pt; color: #211b19; line-height: 1.45; }
+        .accent { height: 4px; background-color: #da2a2a; margin-bottom: 16px; }
         .header { overflow: hidden; }
-        .logo { float: right; width: 96px; height: 96px; border-radius: 48px; overflow: hidden; }
-        .logo img { width: 96px; height: 96px; }
-        .doc-title { font-size: 9pt; letter-spacing: 1px; text-transform: uppercase; color: #da2a2a; font-weight: bold; }
-        h1 { font-size: 19pt; margin: 4px 0 8px 0; }
-        .facts { width: 70%; border-collapse: collapse; }
-        .facts td { padding: 2px 10px 2px 0; font-size: 9.5pt; vertical-align: top; }
-        .facts td.label { color: #8a7f79; width: 34%; }
-        h2 { font-size: 12.5pt; margin: 20px 0 6px 0; padding-bottom: 4px; border-bottom: 1.5px solid #f0e8e2; }
-        h2 .count { color: #a79a91; font-weight: normal; font-size: 10pt; }
+        .logo { float: right; width: 104px; height: 104px; border-radius: 52px; overflow: hidden; }
+        .logo img { width: 104px; height: 104px; }
+        .doc-title { font-size: 10pt; letter-spacing: 1.2px; text-transform: uppercase; color: #da2a2a; font-weight: 700; }
+        h1 { font-family: 'Lora'; font-weight: 600; font-size: 25pt; line-height: 1.15; margin: 6px 0 12px 0; }
+        .facts { width: 72%; border-collapse: collapse; }
+        .facts td { padding: 3px 12px 3px 0; font-size: 11.5pt; vertical-align: top; }
+        .facts td.label { color: #8a7f79; width: 36%; }
+        h2 { font-family: 'Lora'; font-weight: 600; font-size: 16pt; margin: 24px 0 8px 0; padding-bottom: 5px; border-bottom: 1.5px solid #f0e8e2; }
+        h2 .count { font-family: 'Inter'; color: #a79a91; font-weight: 400; font-size: 11.5pt; }
         table.clinical { width: 100%; border-collapse: collapse; }
-        table.clinical th { text-align: left; font-size: 8.5pt; color: #8a7f79; font-weight: normal; padding: 4px 6px; border-bottom: 1px solid #f0e8e2; }
-        table.clinical td { padding: 5px 6px; border-bottom: 1px solid #f5eee8; font-size: 9.5pt; }
+        table.clinical th { text-align: left; font-size: 9.5pt; letter-spacing: 0.6px; text-transform: uppercase; color: #8a7f79; font-weight: 600; padding: 5px 8px; border-bottom: 1px solid #f0e8e2; }
+        table.clinical td { padding: 7px 8px; border-bottom: 1px solid #f5eee8; font-size: 11.5pt; }
         table.clinical tr { page-break-inside: avoid; }
         .empty { color: #a79a91; font-style: italic; padding: 6px 0; }
-        .badge { padding: 1px 8px; border-radius: 8px; font-size: 8.5pt; font-weight: bold; }
+        .badge { padding: 2px 9px; border-radius: 9px; font-size: 10pt; font-weight: 600; }
         .sev-mild, .status-resolved { background-color: #e3f3e9; color: #15803d; }
         .sev-moderate { background-color: #fbf0dc; color: #b45309; }
         .sev-severe { background-color: #fbe7e7; color: #b91c1c; }
         .status-active { background-color: #e7edf3; color: #3e5c76; }
-        .visit { border-left: 3px solid #f0e8e2; padding: 2px 0 2px 12px; margin: 0 0 12px 2px; page-break-inside: avoid; }
+        .visit { border-left: 3px solid #f0e8e2; padding: 3px 0 3px 14px; margin: 0 0 16px 2px; page-break-inside: avoid; }
         .visit.latest { border-left-color: #da2a2a; }
-        .visit-date { font-size: 9pt; color: #8a7f79; }
-        .visit-diagnosis { font-size: 11pt; font-weight: bold; margin: 1px 0 3px 0; }
-        .vitals span { display: inline-block; margin-right: 12px; font-size: 9pt; }
+        .visit-date { font-size: 10.5pt; color: #8a7f79; }
+        .visit-diagnosis { font-size: 13pt; font-weight: 600; margin: 2px 0 4px 0; }
+        .vitals span { display: inline-block; margin-right: 14px; font-size: 11pt; }
         .vitals .label { color: #8a7f79; }
-        .notes { margin-top: 4px; font-size: 9.5pt; white-space: pre-wrap; }
-        .footer { margin-top: 24px; font-size: 8.5pt; color: #8a7f79; border-top: 1px solid #f0e8e2; padding-top: 6px; }
+        .notes { margin-top: 5px; font-size: 11.5pt; white-space: pre-wrap; }
+        .footer { margin-top: 28px; font-size: 9.5pt; color: #8a7f79; border-top: 1px solid #f0e8e2; padding-top: 8px; }
     </style>
 </head>
 <body>
     <div class="accent"></div>
     <div class="header">
         <div class="logo">
-            <img th:src="'data:image/png;base64,' + ${logoBase64}" alt="Pulse"/>
+            <img th:src="'data:image/png;base64,' + ${logoBase64}" alt="Taborovets Medical Card"/>
         </div>
         <div class="doc-title">Виписка з медичної картки</div>
         <h1 th:text="${patientFullName}">Ім'я пацієнта</h1>
