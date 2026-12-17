@@ -16,7 +16,9 @@ import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
@@ -27,6 +29,7 @@ import org.thymeleaf.context.Context;
 public class PdfExportServiceImpl implements PdfExportService {
 
     private static final String TEMPLATE_NAME = "patient-card";
+    private static final Locale UKRAINIAN = Locale.forLanguageTag("uk");
     private static final String LOGO_BASE64 = loadLogoAsBase64();
     // The PDF base fonts (Helvetica etc.) have no Cyrillic glyphs, so we embed our own:
     // the same pair as the web app, Inter for text and Lora for headings.
@@ -51,7 +54,10 @@ public class PdfExportServiceImpl implements PdfExportService {
     private String renderHtml(
             PatientProfile patient, List<Allergy> allergies,
             List<Condition> conditions, List<Visit> visits) {
-        Context context = new Context();
+        // Accept-Language picks messages.properties (uk) or messages_en.properties.
+        Locale locale = documentLocale(LocaleContextHolder.getLocale());
+        Context context = new Context(locale);
+        context.setVariable("lang", locale.getLanguage());
         context.setVariable("patientFullName", patient.getUser().getFullName());
         context.setVariable("patientId", patient.getId());
         context.setVariable("address", patient.getAddress());
@@ -85,6 +91,13 @@ public class PdfExportServiceImpl implements PdfExportService {
         } catch (IOException e) {
             throw new PdfGenerationException("Failed to generate the patient card PDF");
         }
+    }
+
+    // English when asked for; anything else gets Ukrainian, the product's main language.
+    private static Locale documentLocale(Locale requested) {
+        return Locale.ENGLISH.getLanguage().equals(requested.getLanguage())
+                ? Locale.ENGLISH
+                : UKRAINIAN;
     }
 
     // subset = true embeds only the glyphs the document uses, which keeps the PDF small.
