@@ -7,11 +7,11 @@ import jakarta.validation.constraints.PastOrPresent;
 import java.time.LocalDate;
 
 public record AllergyRequestDto(
-        @NotBlank
+        @NotBlank(message = "{allergy.name.required}")
         String name,
-        @NotNull(message = "Severity must be MILD, MODERATE or SEVERE")
+        @NotNull(message = "{allergy.severity.required}")
         AllergySeverity severity,
-        @PastOrPresent(message = "Diagnosed date can't be in the future")
+        @PastOrPresent(message = "{diagnosedAt.future}")
         LocalDate diagnosedAt
 ) {
 }

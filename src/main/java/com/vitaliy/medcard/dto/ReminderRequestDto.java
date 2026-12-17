@@ -7,12 +7,12 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 public record ReminderRequestDto(
-        @NotBlank(message = "Title can't be blank")
+        @NotBlank(message = "{reminder.title.required}")
         String title,
-        @NotNull(message = "Type must be MEDICATION or APPOINTMENT")
+        @NotNull(message = "{reminder.type.required}")
         ReminderType type,
-        @NotNull(message = "Due date is required")
-        @FutureOrPresent(message = "Due date can't be in the past")
+        @NotNull(message = "{reminder.dueAt.required}")
+        @FutureOrPresent(message = "{reminder.dueAt.past}")
         LocalDateTime dueAt
 ) {
 }

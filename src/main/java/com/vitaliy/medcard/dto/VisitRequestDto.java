@@ -10,21 +10,21 @@ import jakarta.validation.constraints.Size;
 
 public record VisitRequestDto(
         @Pattern(regexp = "^\\d{2,3}/\\d{2,3}$",
-                message = "Blood pressure must look like 120/80")
+                message = "{visit.bloodPressure.pattern}")
         String bloodPressure,
-        @Min(value = 20, message = "Heart rate must be at least 20")
-        @Max(value = 250, message = "Heart rate must be at most 250")
+        @Min(value = 20, message = "{visit.heartRate.min}")
+        @Max(value = 250, message = "{visit.heartRate.max}")
         Integer heartRate,
-        @DecimalMin(value = "30.0", message = "Temperature must be at least 30 °C")
-        @DecimalMax(value = "45.0", message = "Temperature must be at most 45 °C")
+        @DecimalMin(value = "30.0", message = "{visit.temperature.min}")
+        @DecimalMax(value = "45.0", message = "{visit.temperature.max}")
         Double temperatureCelsius,
-        @DecimalMin(value = "0.5", message = "Weight must be at least 0.5 kg")
-        @DecimalMax(value = "500.0", message = "Weight must be at most 500 kg")
+        @DecimalMin(value = "0.5", message = "{visit.weight.min}")
+        @DecimalMax(value = "500.0", message = "{visit.weight.max}")
         Double weightKg,
-        @NotBlank(message = "Diagnosis can't be blank")
-        @Size(max = 500, message = "Diagnosis must be at most 500 characters")
+        @NotBlank(message = "{visit.diagnosis.required}")
+        @Size(max = 500, message = "{visit.diagnosis.size}")
         String diagnosis,
-        @Size(max = 5000, message = "Notes must be at most 5000 characters")
+        @Size(max = 5000, message = "{visit.notes.size}")
         String notes
 ) {
 }

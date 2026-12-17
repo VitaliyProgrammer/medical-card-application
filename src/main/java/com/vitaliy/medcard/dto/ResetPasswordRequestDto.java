@@ -7,18 +7,17 @@ import jakarta.validation.constraints.Size;
 
 @ResetPasswordMatch
 public record ResetPasswordRequestDto(
-        @NotBlank
+        @NotBlank(message = "{resetToken.required}")
         String token,
 
-        @NotBlank
-        @Size(min = 8, max = 64, message = "Password must be between 8 and 64 characters long")
+        @NotBlank(message = "{password.required}")
+        @Size(min = 8, max = 64, message = "{password.size}")
         @Pattern(
                 regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^a-zA-Z0-9\\s]).+$",
-                message = "Password must contain at least one uppercase letter, "
-                        + "one lowercase letter, one digit, and one special character")
+                message = "{password.pattern}")
         String newPassword,
 
-        @NotBlank
+        @NotBlank(message = "{password.repeat.required}")
         String confirmPassword
 ) {
 }
