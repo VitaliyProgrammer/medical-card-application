@@ -28,11 +28,15 @@ public class PdfExportServiceImpl implements PdfExportService {
 
     private static final String TEMPLATE_NAME = "patient-card";
     private static final String LOGO_BASE64 = loadLogoAsBase64();
-    // The PDF base fonts (Helvetica etc.) have no Cyrillic glyphs, so we embed our own.
-    // The template refers to this family name in its CSS.
-    private static final String FONT_FAMILY = "DejaVu Sans";
-    private static final byte[] REGULAR_FONT = loadResource("fonts/DejaVuSans.ttf");
-    private static final byte[] BOLD_FONT = loadResource("fonts/DejaVuSans-Bold.ttf");
+    // The PDF base fonts (Helvetica etc.) have no Cyrillic glyphs, so we embed our own:
+    // the same pair as the web app, Inter for text and Lora for headings.
+    // The template refers to these family names in its CSS.
+    private static final String TEXT_FONT = "Inter";
+    private static final String HEADING_FONT = "Lora";
+    private static final byte[] INTER_REGULAR = loadResource("fonts/Inter-Regular.ttf");
+    private static final byte[] INTER_SEMIBOLD = loadResource("fonts/Inter-SemiBold.ttf");
+    private static final byte[] INTER_BOLD = loadResource("fonts/Inter-Bold.ttf");
+    private static final byte[] LORA_SEMIBOLD = loadResource("fonts/Lora-SemiBold.ttf");
 
     private final TemplateEngine templateEngine;
 
@@ -69,10 +73,10 @@ public class PdfExportServiceImpl implements PdfExportService {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             PdfRendererBuilder builder = new PdfRendererBuilder();
             builder.useFastMode();
-            builder.useFont(() -> new ByteArrayInputStream(REGULAR_FONT),
-                    FONT_FAMILY, 400, FontStyle.NORMAL, true);
-            builder.useFont(() -> new ByteArrayInputStream(BOLD_FONT),
-                    FONT_FAMILY, 700, FontStyle.NORMAL, true);
+            useFont(builder, INTER_REGULAR, TEXT_FONT, 400);
+            useFont(builder, INTER_SEMIBOLD, TEXT_FONT, 600);
+            useFont(builder, INTER_BOLD, TEXT_FONT, 700);
+            useFont(builder, LORA_SEMIBOLD, HEADING_FONT, 600);
             builder.withHtmlContent(html, null);
             builder.toStream(outputStream);
             builder.run();
@@ -81,6 +85,13 @@ public class PdfExportServiceImpl implements PdfExportService {
         } catch (IOException e) {
             throw new PdfGenerationException("Failed to generate the patient card PDF");
         }
+    }
+
+    // subset = true embeds only the glyphs the document uses, which keeps the PDF small.
+    private static void useFont(
+            PdfRendererBuilder builder, byte[] font, String family, int weight) {
+        builder.useFont(() -> new ByteArrayInputStream(font),
+                family, weight, FontStyle.NORMAL, true);
     }
 
     private static String loadLogoAsBase64() {

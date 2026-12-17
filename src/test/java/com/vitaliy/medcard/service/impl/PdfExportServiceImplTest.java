@@ -61,7 +61,7 @@ class PdfExportServiceImplTest {
     @DisplayName("renderPatientCard: keeps Cyrillic text readable in the PDF")
     void renderPatientCard_cyrillicText_isEmbedded() throws IOException {
         String cyrillicXhtml = "<html><head><meta charset=\"UTF-8\"/>"
-                + "<style>body { font-family: 'DejaVu Sans'; }</style></head>"
+                + "<style>body { font-family: 'Inter'; }</style></head>"
                 + "<body><p>Олена Ковальчук, гіпертонія</p></body></html>";
 
         when(templateEngine.process(org.mockito.ArgumentMatchers.eq("patient-card"), any(IContext.class)))
