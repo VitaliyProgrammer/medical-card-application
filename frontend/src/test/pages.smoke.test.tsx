@@ -75,17 +75,19 @@ describe('pages render backend data', () => {
 
   it('patient dashboard', async () => {
     renderPage(<DashboardPage />);
-    expect(await screen.findByText('Доброго дня, Олена 👋')).toBeInTheDocument();
+    // The greeting depends on the clock (see partOfDay.test.ts), so only the name is checked here.
+    expect(await screen.findByText(/, Олена 👋/)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Завантажити PDF/ })).toHaveLength(1);
     expect(await screen.findByText(/Еналаприл 10 мг/)).toBeInTheDocument();
     expect(await screen.findByText('Пеніцилін')).toBeInTheDocument();
     expect(screen.queryByText('Швидкі дії')).not.toBeInTheDocument();
     expect(screen.queryByText('Екстрена інформація')).not.toBeInTheDocument();
   });
 
-  it('visits page with the PDF extract', async () => {
+  it('visits page shows the history without PDF buttons (they live on the Overview)', async () => {
     renderPage(<VisitsPage />);
     expect(await screen.findByText('Скарг немає')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Завантажити PDF/ })).toHaveLength(1); // no duplicate
+    expect(screen.queryByRole('button', { name: /PDF/ })).not.toBeInTheDocument(); // no duplicate of the Overview
     expect(screen.getByText('АТ 128/82')).toBeInTheDocument();
   });
 

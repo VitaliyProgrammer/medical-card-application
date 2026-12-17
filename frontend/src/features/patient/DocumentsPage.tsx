@@ -65,7 +65,7 @@ export function DocumentsPage() {
           : undefined
       }
       actions={
-        <Button onClick={() => fileInput.current?.click()} loading={upload.isPending}>
+        <Button raised onClick={() => fileInput.current?.click()} loading={upload.isPending}>
           {!upload.isPending && <Icon name="upload" size={14} />}
           {t.documents.upload}
         </Button>

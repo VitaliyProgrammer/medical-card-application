@@ -9,6 +9,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size;
   loading?: boolean;
   fullWidth?: boolean;
+  /** A soft dark 3D shadow instead of the flat look / pink glow (PDF export, document upload). */
+  raised?: boolean;
 }
 
 export function Button({
@@ -16,13 +18,14 @@ export function Button({
   size = 'md',
   loading = false,
   fullWidth = false,
+  raised = false,
   disabled,
   className,
   children,
   type = 'button',
   ...rest
 }: ButtonProps) {
-  const classes = [styles.button, styles[variant], styles[size], fullWidth && styles.fullWidth, className]
+  const classes = [styles.button, styles[variant], styles[size], fullWidth && styles.fullWidth, raised && styles.raised, className]
     .filter(Boolean)
     .join(' ');
   return (

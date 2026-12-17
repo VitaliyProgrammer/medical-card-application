@@ -55,7 +55,7 @@ export function ExportPdfButton({ patient, patientName, variant = 'primary' }: E
       <div className={styles.buttons}>
         <Button
           variant="secondary"
-          className={styles.raised}
+          raised
           onClick={handleOpen}
           loading={busy === 'open'}
           disabled={busy !== null}
@@ -66,7 +66,7 @@ export function ExportPdfButton({ patient, patientName, variant = 'primary' }: E
         </Button>
         <Button
           variant={variant}
-          className={styles.raised}
+          raised
           onClick={handleSave}
           loading={busy === 'save'}
           disabled={busy !== null}
